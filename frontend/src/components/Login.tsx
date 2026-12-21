@@ -22,7 +22,7 @@ const Login: React.FC = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const location = useLocation();
-  const { loading, isAuthenticated } = useSelector((state: RootState) => state.auth);
+  const { loading, isAuthenticated, error } = useSelector((state: RootState) => state.auth);
   const [formData, setFormData] = useState<LoginCredentials>({
     email: '',
     password: '',
@@ -143,9 +143,9 @@ const Login: React.FC = () => {
               error={!!validationError && !formData.password}
               disabled={loading}
             />
-            {validationError && (
+            {(validationError || error) && (
               <Alert severity="error" sx={{ mt: 2 }}>
-                {validationError}
+                {validationError || error}
               </Alert>
             )}
             <Button

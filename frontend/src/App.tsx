@@ -1,10 +1,7 @@
 import React, { useEffect } from 'react';
 import { Routes, Route } from 'react-router-dom';
-import { useSelector } from 'react-redux';
-import { CircularProgress, Box } from '@mui/material';
 import { checkAuth } from './store/slices/authSlice';
 import { loadCart } from './store/slices/cartSlice';
-import type { RootState } from './store';
 import Login from './components/Login';
 import Register from './components/Register';
 import Home from './components/Home';
@@ -24,7 +21,6 @@ import { useAppDispatch } from './hooks/useAppDispatch';
 
 const App: React.FC = () => {
   const dispatch = useAppDispatch();
-  const { isAuthenticated, loading, isAdmin } = useSelector((state: RootState) => state.auth);
 
   useEffect(() => {
     const token = localStorage.getItem('token');
@@ -42,14 +38,6 @@ const App: React.FC = () => {
     }
     dispatch(loadCart());
   }, [dispatch]);
-
-  if (loading) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh' }}>
-        <CircularProgress sx={{ color: '#e91e8c' }} />
-      </Box>
-    );
-  }
 
   return (
     <Routes>
