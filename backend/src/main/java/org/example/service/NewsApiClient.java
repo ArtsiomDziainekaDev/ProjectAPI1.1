@@ -2,6 +2,7 @@ package org.example.service;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,22 +51,24 @@ public class NewsApiClient {
         }
     }
 
-    private List<RawNewsItem> parseNewsResponse(String jsonResponse) {
+    List<RawNewsItem> parseNewsResponse(String jsonResponse) {
         List<RawNewsItem> items = new ArrayList<>();
         try {
             JsonObject json = gson.fromJson(jsonResponse, JsonObject.class);
-            if (json.has("articles")) {
+            if (json != null && json.has("articles") && json.get("articles").isJsonArray()) {
                 JsonArray articles = json.getAsJsonArray("articles");
                 articles.forEach(article -> {
+                    if (article == null || !article.isJsonObject()) {
+                        return;
+                    }
                     JsonObject art = article.getAsJsonObject();
                     RawNewsItem item = RawNewsItem.builder()
-                            .title(art.has("title") ? art.get("title").getAsString() : "")
-                            .description(art.has("description") ? art.get("description").getAsString() : "")
-                            .url(art.has("url") ? art.get("url").getAsString() : "")
-                            .imageUrl(art.has("urlToImage") ? art.get("urlToImage").getAsString() : "")
-                            .source(art.has("source") && art.getAsJsonObject("source").has("name") 
-                                    ? art.getAsJsonObject("source").get("name").getAsString() : "Unknown")
-                            .publishedAt(art.has("publishedAt") ? art.get("publishedAt").getAsString() : "")
+                            .title(textOrEmpty(art, "title"))
+                            .description(textOrEmpty(art, "description"))
+                            .url(textOrEmpty(art, "url"))
+                            .imageUrl(textOrEmpty(art, "urlToImage"))
+                            .source(sourceName(art))
+                            .publishedAt(textOrEmpty(art, "publishedAt"))
                             .build();
                     items.add(item);
                 });
@@ -74,6 +77,25 @@ public class NewsApiClient {
             logger.error("Error parsing News API response", e);
         }
         return items;
+    }
+
+    private static String textOrEmpty(JsonObject object, String field) {
+        if (object == null || !object.has(field)) {
+            return "";
+        }
+        JsonElement value = object.get(field);
+        if (value == null || value.isJsonNull() || !value.isJsonPrimitive()) {
+            return "";
+        }
+        return value.getAsString();
+    }
+
+    private static String sourceName(JsonObject article) {
+        if (article == null || !article.has("source") || !article.get("source").isJsonObject()) {
+            return "Unknown";
+        }
+        String name = textOrEmpty(article.getAsJsonObject("source"), "name");
+        return name.isEmpty() ? "Unknown" : name;
     }
 
     public static class RawNewsItem {
