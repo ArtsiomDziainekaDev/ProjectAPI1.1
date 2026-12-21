@@ -1,7 +1,9 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { api } from '../../api/client';
 import { offlineCache } from '../../cache/offlineCache';
+import { logout } from './authSlice';
 import type { OrderDTO, CreateOrderRequest } from '../../types';
+import type { RootState } from '../index';
 import haptics from '../../utils/haptics';
 
 interface OrdersState {
@@ -25,13 +27,17 @@ export const fetchMyOrders = createAsyncThunk<
   { rejectValue: string }
 >(
   'orders/fetchMy',
-  async (_, { rejectWithValue }) => {
+  async (_, { getState, rejectWithValue }) => {
+    const userId = (getState() as RootState).auth.user?.id;
     try {
       const { data } = await api.get<OrderDTO[]>('/api/orders/my');
-      await offlineCache.setOrders(data);
-      return { data, fromCache: false };
+      const ownOrders = userId == null ? data : data.filter((order) => order.userId === userId);
+      if (userId != null) {
+        await offlineCache.setOrders(userId, ownOrders);
+      }
+      return { data: ownOrders, fromCache: false };
     } catch (e) {
-      const cached = await offlineCache.getOrders();
+      const cached = userId == null ? [] : await offlineCache.getOrders(userId);
       if (cached.length > 0) {
         return { data: cached, fromCache: true };
       }
@@ -98,7 +104,9 @@ const ordersSlice = createSlice({
         state.createLoading = false;
         state.myOrders = [action.payload, ...state.myOrders];
         state.error = null;
+        void offlineCache.setOrders(action.payload.userId, state.myOrders);
       })
+      .addCase(logout.fulfilled, () => initialState)
       .addCase(createOrder.rejected, (state, action) => {
         state.createLoading = false;
         state.error = (action.payload as string) || 'errors.orders.createFailed';

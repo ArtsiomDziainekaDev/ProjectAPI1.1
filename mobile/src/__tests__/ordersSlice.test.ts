@@ -1,17 +1,12 @@
 import ordersReducer, { fetchMyOrders, createOrder, clearOrdersError } from '../store/slices/ordersSlice';
+import { logout } from '../store/slices/authSlice';
 import type { OrderDTO } from '../types';
 
 jest.mock('../api/client', () => ({
   api: { get: jest.fn(), post: jest.fn() },
-}));
-
-jest.mock('../cache/offlineCache', () => ({
-  offlineCache: {
-    getOrders: jest.fn(() => Promise.resolve([])),
-    setOrders: jest.fn(() => Promise.resolve()),
-    getCrypto: jest.fn(() => Promise.resolve([])),
-    setCrypto: jest.fn(() => Promise.resolve()),
-  },
+  getStoredToken: jest.fn(() => Promise.resolve(null)),
+  setStoredToken: jest.fn(() => Promise.resolve()),
+  clearStoredToken: jest.fn(() => Promise.resolve()),
 }));
 
 jest.mock('../utils/haptics', () => ({
@@ -20,6 +15,15 @@ jest.mock('../utils/haptics', () => ({
     success: jest.fn(() => Promise.resolve()),
     warning: jest.fn(() => Promise.resolve()),
     error: jest.fn(() => Promise.resolve()),
+  },
+}));
+
+jest.mock('../cache/offlineCache', () => ({
+  offlineCache: {
+    getOrders: jest.fn(() => Promise.resolve([])),
+    setOrders: jest.fn(() => Promise.resolve()),
+    getCrypto: jest.fn(() => Promise.resolve([])),
+    setCrypto: jest.fn(() => Promise.resolve()),
   },
 }));
 
@@ -97,6 +101,14 @@ describe('ordersSlice reducer', () => {
     });
     expect(state.createLoading).toBe(false);
     expect(state.error).toBe('Invalid amount');
+  });
+
+  it('drops the previous account orders on logout', () => {
+    const state = ordersReducer(
+      { myOrders: [order], loading: false, error: null, createLoading: false, fromCache: false },
+      { type: logout.fulfilled.type }
+    );
+    expect(state.myOrders).toEqual([]);
   });
 
   it('clears error via clearOrdersError', () => {

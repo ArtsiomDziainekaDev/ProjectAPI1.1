@@ -81,9 +81,20 @@ export const offlineCache = {
     return filterValid(cached, isCryptoItem);
   },
   setCrypto: (data: CryptoItem[]) => setCached(CACHE_CRYPTO, data),
-  async getOrders(): Promise<OrderDTO[]> {
-    const cached = await getCached<unknown>(CACHE_ORDERS);
-    return filterValid(cached, isOrderDTO);
+  async getOrders(userId: number): Promise<OrderDTO[]> {
+    const cached = await getCached<unknown>(ordersKey(userId));
+    return filterValid(cached, isOrderDTO).filter((order) => order.userId === userId);
   },
-  setOrders: (data: OrderDTO[]) => setCached(CACHE_ORDERS, data),
+  setOrders: (userId: number, data: OrderDTO[]) => setCached(ordersKey(userId), data),
+  async clearOrders(userId: number): Promise<void> {
+    try {
+      await AsyncStorage.removeItem(ordersKey(userId));
+    } catch {
+      /* Cache cleanup should never block logout. */
+    }
+  },
 };
+
+function ordersKey(userId: number): string {
+  return `${CACHE_ORDERS}_${userId}`;
+}

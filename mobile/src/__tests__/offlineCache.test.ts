@@ -58,6 +58,22 @@ describe('offlineCache', () => {
     expect(result).toEqual([]);
   });
 
+  it('getOrders ignores orders that belong to another user', async () => {
+    const payload = {
+      data: [
+        {
+          id: 1, userId: 9, currencyCode: 'BTC', amount: 0.1, totalPrice: 6000,
+          status: 'PENDING_PAYMENT', userEmail: 'other@example.com', createdAt: '', updatedAt: '',
+        },
+      ],
+      timestamp: Date.now(),
+    };
+    (AsyncStorage.getItem as jest.Mock).mockResolvedValue(JSON.stringify(payload));
+    const result = await offlineCache.getOrders(2);
+    expect(AsyncStorage.getItem).toHaveBeenCalledWith('cache_orders_2');
+    expect(result).toEqual([]);
+  });
+
   it('getOrders rejects items with unknown status', async () => {
     const payload = {
       data: [
@@ -69,7 +85,7 @@ describe('offlineCache', () => {
       timestamp: Date.now(),
     };
     (AsyncStorage.getItem as jest.Mock).mockResolvedValue(JSON.stringify(payload));
-    const result = await offlineCache.getOrders();
+    const result = await offlineCache.getOrders(2);
     expect(result).toEqual([]);
   });
 
