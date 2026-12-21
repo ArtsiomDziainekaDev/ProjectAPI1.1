@@ -3,9 +3,7 @@
  *
  * Lista cen (`/api/crypto`) idzie przez backend — backend agreguje Binance,
  * dolicza sellPrice (z konfigurowalnym discountem) i zwraca volume24h.
- * Historyczne świeczki (klines) backend nie udostępnia, więc dla wykresów
- * mamy osobny helper, który jawnie woła Binance — to nie miesza się
- * z głównym kontraktem danych.
+ * Historyczne świeczki też idą przez backend, żeby klient nie wołał Binance bezpośrednio.
  */
 import { api } from '../api/client';
 import type { CryptoItem, CryptoView } from '../types';
@@ -86,23 +84,11 @@ export function klineParamsFor(filter: TimeFilter): { interval: string; limit: n
   }
 }
 
-/**
- * Świeczki dla wykresu — Binance public endpoint, bez autoryzacji.
- * Backend nie udostępnia historycznych świeczek, więc to jedyne miejsce,
- * gdzie sięgamy do zewnętrznego API z aplikacji mobilnej.
- */
 export async function fetchKlines(symbol: string, filter: TimeFilter): Promise<KlinePoint[]> {
   const { interval, limit } = klineParamsFor(filter);
-  const url = `https://api.binance.com/api/v3/klines?symbol=${symbol}USDT&interval=${interval}&limit=${limit}`;
-  const resp = await fetch(url);
-  if (!resp.ok) throw new Error(`Binance klines: ${resp.status}`);
-  const raw = await resp.json();
-  if (!Array.isArray(raw)) return [];
-  return raw
-    .filter((k: unknown): k is unknown[] => Array.isArray(k) && k.length >= 5)
-    .map((k) => ({
-      timestamp: Number(k[0]),
-      close: Number(k[4]),
-    }))
-    .filter((p) => Number.isFinite(p.timestamp) && Number.isFinite(p.close));
+  const { data } = await api.get<KlinePoint[]>(
+    `/api/crypto/${symbol}/klines?interval=${encodeURIComponent(interval)}&limit=${limit}`
+  );
+  if (!Array.isArray(data)) return [];
+  return data.filter((point) => Number.isFinite(point.timestamp) && Number.isFinite(point.close));
 }
