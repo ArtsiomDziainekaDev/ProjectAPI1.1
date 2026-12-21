@@ -51,32 +51,19 @@ public class AdminController {
     public ResponseEntity<?> updateOrderStatus(
             @PathVariable Long orderId,
             @RequestBody Map<String, OrderStatus> request) {
-        try {
-            OrderStatus newStatus = request.get("newStatus");
-            if (newStatus == null) {
-                return ResponseEntity.badRequest()
-                    .body(Map.of("message", "Nowy status jest wymagany"));
-            }
-            
-            AdminOrderDTO updatedOrder = adminService.updateOrderStatus(orderId, newStatus);
-            return ResponseEntity.ok(updatedOrder);
-        } catch (Exception e) {
-            logger.error("Błąd podczas aktualizacji statusu zamówienia", e);
-            return ResponseEntity.internalServerError()
-                .body(Map.of("message", "Błąd podczas aktualizacji statusu zamówienia: " + e.getMessage()));
+        OrderStatus newStatus = request.get("newStatus");
+        if (newStatus == null) {
+            return ResponseEntity.badRequest()
+                .body(Map.of("message", "Nowy status jest wymagany"));
         }
+
+        return ResponseEntity.ok(adminService.updateOrderStatus(orderId, newStatus));
     }
 
     @PostMapping("/orders/{orderId}/collect")
     public ResponseEntity<?> markOrderAsCollected(@PathVariable Long orderId) {
-        try {
-            adminService.markOrderAsCollected(orderId);
-            return ResponseEntity.ok()
-                .body(Map.of("message", "Zamówienie oznaczone jako odebrane"));
-        } catch (Exception e) {
-            logger.error("Błąd podczas oznaczania zamówienia jako odebrane", e);
-            return ResponseEntity.internalServerError()
-                .body(Map.of("message", "Błąd podczas oznaczania zamówienia jako odebrane: " + e.getMessage()));
-        }
+        adminService.markOrderAsCollected(orderId);
+        return ResponseEntity.ok()
+            .body(Map.of("message", "Zamówienie oznaczone jako odebrane"));
     }
 }
