@@ -12,6 +12,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/orders")
@@ -21,14 +22,18 @@ public class OrderController {
 
     @PostMapping
     @PreAuthorize("isAuthenticated()")
-    public ResponseEntity<OrderDTO> createOrder(
+    public ResponseEntity<?> createOrder(
             Authentication authentication,
             @RequestBody CreateOrderRequest request) {
-        return ResponseEntity.ok(orderService.createOrder(
-            authentication.getName(),
-            request.getCurrencyCode(),
-            request.getAmount()
-        ));
+        try {
+            return ResponseEntity.ok(orderService.createOrder(
+                authentication.getName(),
+                request.getCurrencyCode(),
+                request.getAmount()
+            ));
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.badRequest().body(Map.of("message", ex.getMessage()));
+        }
     }
 
     @GetMapping("/my")

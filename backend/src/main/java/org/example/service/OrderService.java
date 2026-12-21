@@ -26,7 +26,19 @@ public class OrderService {
     private final CurrencyRateService currencyRateService;
 
     public OrderDTO createOrder(String userEmail, String currencyCode, Double amount) {
+        if (currencyCode == null || currencyCode.isBlank()) {
+            throw new IllegalArgumentException("Kod waluty jest wymagany");
+        }
+        String normalizedCode = currencyCode.trim().toUpperCase();
+        if (!isSupportedCurrency(normalizedCode)) {
+            throw new IllegalArgumentException("Nieobsługiwany kod waluty: " + currencyCode);
+        }
+        if (amount == null || !Double.isFinite(amount) || amount <= 0) {
+            throw new IllegalArgumentException("Kwota musi być większa od zera");
+        }
+
         User user = userService.findByEmail(userEmail);
+        currencyCode = normalizedCode;
         
         // Pobieramy kurs waluty przez zewnętrzne API
         double rate;
@@ -78,7 +90,15 @@ public class OrderService {
     );
 
     private boolean isCryptoCurrency(String currencyCode) {
-        return SUPPORTED_CRYPTO_SYMBOLS.contains(currencyCode);
+        return currencyCode != null && SUPPORTED_CRYPTO_SYMBOLS.contains(currencyCode);
+    }
+
+    private boolean isSupportedCurrency(String currencyCode) {
+        return isCryptoCurrency(currencyCode)
+                || "PLN".equals(currencyCode)
+                || "USD".equals(currencyCode)
+                || "EUR".equals(currencyCode)
+                || "GBP".equals(currencyCode);
     }
 
     @Transactional(readOnly = true)
