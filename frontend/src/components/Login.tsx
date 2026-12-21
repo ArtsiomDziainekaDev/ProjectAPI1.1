@@ -13,6 +13,7 @@ import {
 import { useSelector } from 'react-redux';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { login } from '../store/slices/authSlice';
+import { handleUserLogin } from '../store/slices/cartSlice';
 import type { RootState } from '../store';
 import { useAppDispatch } from '../hooks/useAppDispatch';
 import type { LoginCredentials } from '../types';
@@ -71,6 +72,7 @@ const Login: React.FC = () => {
 
     try {
       await dispatch(login(formData)).unwrap();
+      dispatch(handleUserLogin());
     } catch (err) {
       const errorMessage = handleApiError(err);
       setValidationError(errorMessage);

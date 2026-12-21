@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { store } from '../store';
 import { logout } from '../store/slices/authSlice';
+import { loadCart } from '../store/slices/cartSlice';
 
 // Use relative URL for Docker, fallback to localhost for development
 const getBaseURL = () => {
@@ -68,6 +69,7 @@ axiosInstance.interceptors.response.use(
           !config.url?.includes('/api/auth/signup') &&
           !config.url?.includes('/api/auth/check')) {
         store.dispatch(logout());
+        store.dispatch(loadCart());
       }
     }
     return Promise.reject(error);

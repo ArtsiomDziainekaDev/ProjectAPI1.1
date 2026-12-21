@@ -15,6 +15,7 @@ import {
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import ListAltIcon from '@mui/icons-material/ListAlt';
 import { logout } from '../store/slices/authSlice';
+import { loadCart } from '../store/slices/cartSlice';
 import type { RootState } from '../store';
 
 const Navbar: React.FC = () => {
@@ -25,6 +26,7 @@ const Navbar: React.FC = () => {
 
   const handleLogout = () => {
     dispatch(logout());
+    dispatch(loadCart());
     navigate('/login');
   };
 

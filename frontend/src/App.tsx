@@ -28,7 +28,7 @@ const App: React.FC = () => {
       axiosInstance.defaults.headers.common['Authorization'] = `Bearer ${token}`;
       dispatch(checkAuth())
         .then(() => {
-          // Успешная авторизация
+          dispatch(loadCart());
         })
         .catch(() => {
           localStorage.removeItem('token');

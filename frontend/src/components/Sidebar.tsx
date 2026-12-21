@@ -25,6 +25,7 @@ import LogoutIcon from '@mui/icons-material/Logout';
 import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import { logout } from '../store/slices/authSlice';
+import { loadCart } from '../store/slices/cartSlice';
 import type { RootState } from '../store';
 import { useAppDispatch } from '../hooks/useAppDispatch';
 
@@ -59,6 +60,7 @@ const Sidebar: React.FC = () => {
 
   const handleLogout = () => {
     dispatch(logout());
+    dispatch(loadCart());
     navigate('/login');
   };
 
