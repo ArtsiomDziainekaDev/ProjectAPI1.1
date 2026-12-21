@@ -5,7 +5,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.*;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
@@ -88,11 +91,18 @@ public class NewsService {
         }
     }
 
-    private LocalDateTime parsePublishedAt(String dateString) {
-        try {
-            return LocalDateTime.parse(dateString.replace("Z", "+00:00"));
-        } catch (Exception e) {
+    LocalDateTime parsePublishedAt(String dateString) {
+        if (dateString == null || dateString.isBlank()) {
             return LocalDateTime.now();
+        }
+        try {
+            return Instant.parse(dateString).atZone(ZoneOffset.UTC).toLocalDateTime();
+        } catch (Exception ignored) {
+            try {
+                return OffsetDateTime.parse(dateString).withOffsetSameInstant(ZoneOffset.UTC).toLocalDateTime();
+            } catch (Exception e) {
+                return LocalDateTime.now();
+            }
         }
     }
 
