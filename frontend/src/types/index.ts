@@ -32,6 +32,7 @@ export interface AuthState {
   loading: boolean;
   error: string | null;
   isAdmin: boolean;
+  sessionChecked: boolean;
 }
 
 export interface Currency {

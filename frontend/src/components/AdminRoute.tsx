@@ -1,6 +1,7 @@
 import React from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
+import { Box, CircularProgress } from '@mui/material';
 import type { RootState } from '../store';
 
 interface AdminRouteProps {
@@ -8,10 +9,19 @@ interface AdminRouteProps {
 }
 
 const AdminRoute: React.FC<AdminRouteProps> = ({ element }) => {
-  const { isAuthenticated, isAdmin } = useSelector((state: RootState) => state.auth);
+  const location = useLocation();
+  const { isAuthenticated, isAdmin, sessionChecked } = useSelector((state: RootState) => state.auth);
+
+  if (!sessionChecked) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '40vh' }}>
+        <CircularProgress sx={{ color: '#e91e8c' }} />
+      </Box>
+    );
+  }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   }
 
   if (!isAdmin) {

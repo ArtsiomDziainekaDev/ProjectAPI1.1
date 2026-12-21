@@ -1,6 +1,7 @@
 import React from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
+import { Box, CircularProgress } from '@mui/material';
 import type { RootState } from '../store';
 
 interface PrivateRouteProps {
@@ -8,9 +9,18 @@ interface PrivateRouteProps {
 }
 
 const PrivateRoute: React.FC<PrivateRouteProps> = ({ element }) => {
-  const isAuthenticated = useSelector((state: RootState) => state.auth.isAuthenticated);
+  const location = useLocation();
+  const { isAuthenticated, sessionChecked } = useSelector((state: RootState) => state.auth);
 
-  return isAuthenticated ? element : <Navigate to="/login" replace />;
+  if (!sessionChecked) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '40vh' }}>
+        <CircularProgress sx={{ color: '#e91e8c' }} />
+      </Box>
+    );
+  }
+
+  return isAuthenticated ? element : <Navigate to="/login" replace state={{ from: location.pathname }} />;
 };
 
-export default PrivateRoute; 
+export default PrivateRoute;

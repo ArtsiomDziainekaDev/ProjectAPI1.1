@@ -10,6 +10,7 @@ const initialState: AuthState = {
   loading: false,
   error: null,
   isAdmin: false,
+  sessionChecked: typeof localStorage === 'undefined' || !localStorage.getItem('token'),
 };
 
 export const checkAuth = createAsyncThunk(
@@ -117,10 +118,12 @@ const authSlice = createSlice({
       })
       .addCase(checkAuth.pending, (state) => {
         state.loading = true;
+        state.sessionChecked = false;
         state.error = null;
       })
       .addCase(checkAuth.fulfilled, (state, action) => {
         state.loading = false;
+        state.sessionChecked = true;
         state.user = {
           id: action.payload.id,
           email: action.payload.email,
@@ -134,6 +137,7 @@ const authSlice = createSlice({
       })
       .addCase(checkAuth.rejected, (state) => {
         state.loading = false;
+        state.sessionChecked = true;
         state.error = null;
         state.user = null;
         state.token = null;
