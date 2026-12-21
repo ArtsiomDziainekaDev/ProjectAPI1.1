@@ -1,6 +1,7 @@
 export interface User {
   id: number;
   email: string;
+  username?: string;
   role: string;
 }
 
@@ -8,6 +9,7 @@ export interface LoginResponse {
   token: string;
   id: number;
   email: string;
+  username?: string;
   roles: string[];
 }
 

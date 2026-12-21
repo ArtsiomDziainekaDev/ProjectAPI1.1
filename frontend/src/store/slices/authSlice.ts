@@ -29,7 +29,7 @@ export const login = createAsyncThunk(
   async (credentials: LoginCredentials, { rejectWithValue }) => {
     try {
       const response = await axiosInstance.post<LoginResponse>('/api/auth/signin', credentials);
-      const { token, id, email, roles } = response.data;
+      const { token, id, email, username, roles } = response.data;
       
       localStorage.setItem('token', token);
       localStorage.setItem('userId', id.toString());
@@ -40,6 +40,7 @@ export const login = createAsyncThunk(
         user: {
           id,
           email,
+          username,
           role: roles && roles.length > 0 ? roles[0] : 'ROLE_USER'
         }
       };
@@ -127,6 +128,7 @@ const authSlice = createSlice({
         state.user = {
           id: action.payload.id,
           email: action.payload.email,
+          username: action.payload.username,
           role: action.payload.roles && action.payload.roles.length > 0 
             ? action.payload.roles[0] 
             : 'ROLE_USER'

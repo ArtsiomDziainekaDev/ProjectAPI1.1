@@ -23,10 +23,23 @@ export interface CartState {
 
 export type OrderStatus = 'PENDING_PAYMENT' | 'PENDING_CONFIRMATION' | 'CONFIRMED' | 'IN_PROGRESS' | 'READY_FOR_PICKUP' | 'COMPLETED' | 'CANCELLED';
 
+export interface Order {
+  id: number;
+  userId?: number;
+  userEmail?: string;
+  currencyCode: string;
+  amount: number;
+  totalPrice: number;
+  status: OrderStatus;
+  createdAt: string;
+  updatedAt?: string;
+}
+
 export interface AuthState {
   user: {
     id: number;
     email: string;
+    username?: string;
     role: string;
   } | null;
   token: string | null;
@@ -60,5 +73,6 @@ export interface LoginResponse {
   token: string;
   id: number;
   email: string;
+  username?: string;
   roles: string[];
 } 
