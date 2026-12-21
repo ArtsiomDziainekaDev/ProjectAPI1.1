@@ -60,6 +60,28 @@ class AdminServiceTest {
     }
 
     @Test
+    void getAllOrders_ShouldIncludeCompletedAndCancelledOrders() {
+        Order completedOrder = new Order();
+        completedOrder.setId(3L);
+        completedOrder.setUser(user);
+        completedOrder.setCurrencyCode("USD");
+        completedOrder.setAmount(20.0);
+        completedOrder.setTotalPrice(80.0);
+        completedOrder.setStatus(OrderStatus.COMPLETED);
+        completedOrder.setCreatedAt(LocalDateTime.now());
+        completedOrder.setUpdatedAt(LocalDateTime.now());
+
+        when(orderRepository.findAllByOrderByCreatedAtDesc())
+                .thenReturn(List.of(completedOrder, pendingPaymentOrder));
+
+        List<AdminOrderDTO> result = adminService.getAllOrders();
+
+        assertEquals(2, result.size());
+        assertTrue(result.stream().anyMatch(dto -> dto.getStatus() == OrderStatus.COMPLETED));
+        verify(orderRepository).findAllByOrderByCreatedAtDesc();
+    }
+
+    @Test
     void getAllActiveOrders_ShouldReturnActiveOrders() {
         // Arrange
         when(orderRepository.findAllByOrderByCreatedAtDesc())

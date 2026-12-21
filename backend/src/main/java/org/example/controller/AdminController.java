@@ -24,7 +24,7 @@ public class AdminController {
     @GetMapping("/orders")
     public ResponseEntity<?> getAllOrders() {
         try {
-            List<AdminOrderDTO> orders = adminService.getAllActiveOrders();
+            List<AdminOrderDTO> orders = adminService.getAllOrders();
             return ResponseEntity.ok(orders);
         } catch (Exception e) {
             logger.error("Błąd podczas pobierania zamówień", e);

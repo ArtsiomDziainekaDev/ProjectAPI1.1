@@ -25,6 +25,13 @@ public class AdminService {
     );
 
     @Transactional(readOnly = true)
+    public List<AdminOrderDTO> getAllOrders() {
+        return orderRepository.findAllByOrderByCreatedAtDesc().stream()
+                .map(AdminOrderDTO::fromOrder)
+                .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
     public List<AdminOrderDTO> getAllActiveOrders() {
         return orderRepository.findAllByOrderByCreatedAtDesc().stream()
                 .filter(order -> ACTIVE_STATUSES.contains(order.getStatus()))

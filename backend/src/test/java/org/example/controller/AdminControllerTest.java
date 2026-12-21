@@ -27,6 +27,22 @@ class AdminControllerTest {
     private AdminController adminController;
 
     @Test
+    void getAllOrders_ShouldReturnEveryOrder() {
+        List<AdminOrderDTO> expectedOrders = List.of(
+            createTestOrderDTO(1L, "user1@example.com", OrderStatus.COMPLETED),
+            createTestOrderDTO(2L, "user2@example.com", OrderStatus.PENDING_PAYMENT)
+        );
+        when(adminService.getAllOrders()).thenReturn(expectedOrders);
+
+        ResponseEntity<?> response = adminController.getAllOrders();
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(expectedOrders, response.getBody());
+        verify(adminService).getAllOrders();
+        verify(adminService, never()).getAllActiveOrders();
+    }
+
+    @Test
     void getActiveOrders_ShouldReturnOrders() {
         // Arrange
         List<AdminOrderDTO> expectedOrders = List.of(
