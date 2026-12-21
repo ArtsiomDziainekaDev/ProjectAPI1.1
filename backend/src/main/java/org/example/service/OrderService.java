@@ -2,7 +2,6 @@ package org.example.service;
 
 import lombok.RequiredArgsConstructor;
 import org.example.dto.order.OrderDTO;
-import org.example.dto.order.AdminOrderDTO;
 import org.example.entity.Order;
 import org.example.entity.OrderStatus;
 import org.example.repository.OrderRepository;
@@ -83,14 +82,8 @@ public class OrderService {
         return convertToDTO(savedOrder);
     }
 
-    // Lista wspieranych kryptowalut — musi być spójna z CryptoController.SUPPORTED_CRYPTOS.
-    private static final List<String> SUPPORTED_CRYPTO_SYMBOLS = List.of(
-        "BTC", "ETH", "BNB", "ADA", "SOL", "DOT", "LINK", "LTC",
-        "XRP", "DOGE", "AVAX", "MATIC", "UNI", "ATOM", "FIL"
-    );
-
     private boolean isCryptoCurrency(String currencyCode) {
-        return currencyCode != null && SUPPORTED_CRYPTO_SYMBOLS.contains(currencyCode);
+        return CryptoPricingService.isSupportedSymbol(currencyCode);
     }
 
     private boolean isSupportedCurrency(String currencyCode) {
@@ -110,22 +103,6 @@ public class OrderService {
                 .collect(Collectors.toList());
     }
 
-    @Transactional(readOnly = true)
-    public List<AdminOrderDTO> getAllOrders() {
-        List<Order> orders = orderRepository.findAllByOrderByCreatedAtDesc();
-        return orders.stream()
-                .map(this::convertToAdminDTO)
-                .collect(Collectors.toList());
-    }
-
-    public OrderDTO updateOrderStatus(Long orderId, OrderStatus status) {
-        Order order = orderRepository.findById(Objects.requireNonNull(orderId))
-                .orElseThrow(() -> new RuntimeException("Zamówienie nie znalezione"));
-        order.setStatus(status);
-        Order savedOrder = orderRepository.save(order);
-        return convertToDTO(savedOrder);
-    }
-
     public Optional<Order> findById(Long id) {
         return orderRepository.findById(Objects.requireNonNull(id));
     }
@@ -142,9 +119,5 @@ public class OrderService {
         dto.setCreatedAt(order.getCreatedAt());
         dto.setUpdatedAt(order.getUpdatedAt());
         return dto;
-    }
-
-    private AdminOrderDTO convertToAdminDTO(Order order) {
-        return AdminOrderDTO.fromOrder(order);
     }
 } 
