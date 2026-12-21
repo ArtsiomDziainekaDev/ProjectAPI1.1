@@ -33,9 +33,15 @@ export const checkAuth = createAsyncThunk(
         },
         token,
       };
-    } catch {
-      await clearStoredToken();
-      return rejectWithValue('invalid');
+    } catch (err: unknown) {
+      const status = err && typeof err === 'object' && 'response' in err
+        ? (err as { response?: { status?: number } }).response?.status
+        : undefined;
+      if (status === 401 || status === 403) {
+        await clearStoredToken();
+        return rejectWithValue('invalid');
+      }
+      return rejectWithValue('network');
     }
   }
 );

@@ -1,4 +1,5 @@
-import authReducer, { login, logout, clearError } from '../store/slices/authSlice';
+import authReducer, { checkAuth, login, logout, clearError } from '../store/slices/authSlice';
+import { api, clearStoredToken, getStoredToken } from '../api/client';
 import type { AuthState } from '../types';
 
 jest.mock('../api/client', () => ({
@@ -83,6 +84,32 @@ describe('authSlice reducer', () => {
     expect(state.user).toBeNull();
     expect(state.token).toBeNull();
     expect(state.isAuthenticated).toBe(false);
+  });
+
+  it('keeps the stored token when session check fails because of the network', async () => {
+    (clearStoredToken as jest.Mock).mockClear();
+    (getStoredToken as jest.Mock).mockResolvedValue('jwt');
+    (api.get as jest.Mock).mockRejectedValue(new Error('Network Error'));
+    const dispatch = jest.fn();
+    const getState = jest.fn();
+
+    const result = await checkAuth()(dispatch, getState, undefined);
+
+    expect(checkAuth.rejected.match(result)).toBe(true);
+    expect(clearStoredToken).not.toHaveBeenCalled();
+  });
+
+  it('clears the stored token when session check returns 401', async () => {
+    (clearStoredToken as jest.Mock).mockClear();
+    (getStoredToken as jest.Mock).mockResolvedValue('jwt');
+    (api.get as jest.Mock).mockRejectedValue({ response: { status: 401 } });
+    const dispatch = jest.fn();
+    const getState = jest.fn();
+
+    const result = await checkAuth()(dispatch, getState, undefined);
+
+    expect(checkAuth.rejected.match(result)).toBe(true);
+    expect(clearStoredToken).toHaveBeenCalled();
   });
 
   it('clears error via clearError action', () => {
