@@ -19,68 +19,10 @@ import {
 import type { SelectChangeEvent } from '@mui/material';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import axiosInstance from '../api/axios';
-import type { OrderStatus } from '../types';
+import type { Order, OrderStatus } from '../types';
+import { ORDER_STATUSES, orderStatusHex, orderStatusLabel } from '../orders/orderStatus';
 import { Link } from 'react-router-dom';
-
-interface Order {
-  id: number;
-  userEmail: string;
-  currency: {
-    id: number;
-    code: string;
-    name: string;
-    rate: number;
-    baseCode: string;
-  };
-  currencyCode?: string;
-  amount: number;
-  totalPrice: number;
-  status: OrderStatus;
-  createdAt: string;
-  updatedAt: string;
-}
-
-const getStatusLabel = (status: OrderStatus): string => {
-  switch (status) {
-    case 'PENDING_PAYMENT':
-      return 'Oczekuje płatności';
-    case 'PENDING_CONFIRMATION':
-      return 'Oczekuje potwierdzenia';
-    case 'CONFIRMED':
-      return 'Potwierdzony';
-    case 'IN_PROGRESS':
-      return 'W trakcie';
-    case 'READY_FOR_PICKUP':
-      return 'Gotowy do odbioru';
-    case 'COMPLETED':
-      return 'Zakończony';
-    case 'CANCELLED':
-      return 'Anulowany';
-    default:
-      return status;
-  }
-};
-
-const getStatusColor = (status: OrderStatus): string => {
-  switch (status) {
-    case 'PENDING_PAYMENT':
-      return '#ff9800';
-    case 'PENDING_CONFIRMATION':
-      return '#2196f3';
-    case 'CONFIRMED':
-      return '#4caf50';
-    case 'IN_PROGRESS':
-      return '#9c27b0';
-    case 'READY_FOR_PICKUP':
-      return '#00bcd4';
-    case 'COMPLETED':
-      return '#388e3c';
-    case 'CANCELLED':
-      return '#f44336';
-    default:
-      return '#757575';
-  }
-};
+import { handleApiError } from '../utils/errorHandler';
 
 const AdminPanel: React.FC = () => {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -94,8 +36,8 @@ const AdminPanel: React.FC = () => {
       setError(null);
       const response = await axiosInstance.get<Order[]>('/api/admin/active-orders');
       setOrders(response.data);
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Błąd podczas ładowania aktywnych zamówień');
+    } catch (err) {
+      setError(handleApiError(err));
     } finally {
       setLoading(false);
     }
@@ -108,8 +50,8 @@ const AdminPanel: React.FC = () => {
         newStatus: newStatus
       });
       await fetchActiveOrders();
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Błąd podczas aktualizacji statusu zamówienia');
+    } catch (err) {
+      setError(handleApiError(err));
     } finally {
       setUpdating(null);
     }
@@ -118,15 +60,6 @@ const AdminPanel: React.FC = () => {
   const handleStatusChange = (orderId: number, event: SelectChangeEvent) => {
     const newStatus = event.target.value as OrderStatus;
     updateOrderStatus(orderId, newStatus);
-  };
-
-  const markAsCollected = async (orderId: number) => {
-    try {
-      await axiosInstance.post(`/api/admin/orders/${orderId}/collect`);
-      await fetchActiveOrders();
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Błąd podczas oznaczania zamówienia jako odebrane');
-    }
   };
 
   useEffect(() => {
@@ -223,7 +156,7 @@ const AdminPanel: React.FC = () => {
                   >
                     <TableCell>{order.id}</TableCell>
                     <TableCell>{order.userEmail}</TableCell>
-                    <TableCell>{order.currencyCode || order.currency?.code}</TableCell>
+                    <TableCell>{order.currencyCode}</TableCell>
                     <TableCell align="right">{order.amount}</TableCell>
                     <TableCell align="right">{(order.totalPrice ?? 0).toFixed(2)}</TableCell>
                     <TableCell>
@@ -232,12 +165,12 @@ const AdminPanel: React.FC = () => {
                         px: 2, 
                         py: 0.5, 
                         borderRadius: 1,
-                        bgcolor: getStatusColor(order.status) + '20',
-                        color: getStatusColor(order.status),
+                        bgcolor: orderStatusHex(order.status) + '20',
+                        color: orderStatusHex(order.status),
                         fontWeight: 'bold',
                         fontSize: '0.875rem'
                       }}>
-                        {getStatusLabel(order.status)}
+                        {orderStatusLabel(order.status)}
                       </Box>
                     </TableCell>
                     <TableCell>
@@ -250,13 +183,9 @@ const AdminPanel: React.FC = () => {
                           onChange={(e) => handleStatusChange(order.id, e)}
                           disabled={updating === order.id || order.status === 'COMPLETED' || order.status === 'CANCELLED'}
                         >
-                          <MenuItem value="PENDING_PAYMENT">Oczekuje płatności</MenuItem>
-                          <MenuItem value="PENDING_CONFIRMATION">Oczekuje potwierdzenia</MenuItem>
-                          <MenuItem value="CONFIRMED">Potwierdzony</MenuItem>
-                          <MenuItem value="IN_PROGRESS">W trakcie</MenuItem>
-                          <MenuItem value="READY_FOR_PICKUP">Gotowy do odbioru</MenuItem>
-                          <MenuItem value="COMPLETED">Zakończony</MenuItem>
-                          <MenuItem value="CANCELLED">Anulowany</MenuItem>
+                          {ORDER_STATUSES.map((status) => (
+                            <MenuItem key={status} value={status}>{orderStatusLabel(status)}</MenuItem>
+                          ))}
                         </Select>
                         {updating === order.id && (
                           <Box sx={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)' }}>
