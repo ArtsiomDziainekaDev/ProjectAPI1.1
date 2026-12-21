@@ -9,8 +9,7 @@ Część 1 to projekt koncepcyjny. Ten plik opisuje system z dokumentacji oraz s
 |------|---------|
 | Nazwa projektu | Mobilny kantor walutowy z integracją API NBP |
 | Temat | System mobilny kantoru wymiany walut |
-| Autor | Artsiom Dziaineka |
-| Nr albumu | 68088 |
+| Autorzy | Artsiom Dziaineka — 68088<br>Volodymyr Hryhoriak — 55651 |
 | Kierunek | Informatyka |
 | Rok / semestr | 4 / 7 |
 | Prowadzący | Marcin Kacprowicz |
