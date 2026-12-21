@@ -16,67 +16,9 @@ import {
 } from '@mui/material';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import axiosInstance from '../api/axios';
-import type { OrderStatus } from '../types';
-
-interface Order {
-  id: number;
-  userEmail: string;
-  currency: {
-    id: number;
-    code: string;
-    name: string;
-    rate: number;
-    baseCode: string;
-  };
-  currencyCode?: string;
-  amount: number;
-  totalPrice: number;
-  status: OrderStatus;
-  createdAt: string;
-  updatedAt: string;
-}
-
-const getStatusLabel = (status: OrderStatus): string => {
-  switch (status) {
-    case 'PENDING_PAYMENT':
-      return 'Oczekuje płatności';
-    case 'PENDING_CONFIRMATION':
-      return 'Oczekuje potwierdzenia';
-    case 'CONFIRMED':
-      return 'Potwierdzony';
-    case 'IN_PROGRESS':
-      return 'W trakcie';
-    case 'READY_FOR_PICKUP':
-      return 'Gotowy do odbioru';
-    case 'COMPLETED':
-      return 'Zakończony';
-    case 'CANCELLED':
-      return 'Anulowany';
-    default:
-      return status;
-  }
-};
-
-const getStatusColor = (status: OrderStatus): "default" | "primary" | "secondary" | "error" | "info" | "success" | "warning" => {
-  switch (status) {
-    case 'PENDING_PAYMENT':
-      return 'warning';
-    case 'PENDING_CONFIRMATION':
-      return 'info';
-    case 'CONFIRMED':
-      return 'primary';
-    case 'IN_PROGRESS':
-      return 'secondary';
-    case 'READY_FOR_PICKUP':
-      return 'success';
-    case 'COMPLETED':
-      return 'success';
-    case 'CANCELLED':
-      return 'error';
-    default:
-      return 'default';
-  }
-};
+import type { Order } from '../types';
+import { orderStatusChipColor, orderStatusLabel } from '../orders/orderStatus';
+import { handleApiError } from '../utils/errorHandler';
 
 const OrderHistory: React.FC = () => {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -89,8 +31,8 @@ const OrderHistory: React.FC = () => {
       setError(null);
       const response = await axiosInstance.get<Order[]>('/api/admin/orders');
       setOrders(response.data);
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Błąd podczas ładowania historii zamówień');
+    } catch (err) {
+      setError(handleApiError(err));
     } finally {
       setLoading(false);
     }
@@ -178,8 +120,8 @@ const OrderHistory: React.FC = () => {
                   <TableCell align="right">{(order.totalPrice ?? 0).toFixed(2)}</TableCell>
                   <TableCell>
                     <Chip
-                      label={getStatusLabel(order.status)}
-                      color={getStatusColor(order.status)}
+                      label={orderStatusLabel(order.status)}
+                      color={orderStatusChipColor(order.status)}
                       size="small"
                     />
                   </TableCell>

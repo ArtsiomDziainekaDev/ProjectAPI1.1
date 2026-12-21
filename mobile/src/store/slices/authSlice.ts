@@ -29,6 +29,7 @@ export const checkAuth = createAsyncThunk(
         user: {
           id: d.id,
           email: d.email,
+          username: d.username,
           role: d.roles?.length ? d.roles[0] : 'ROLE_USER',
         },
         token,
@@ -51,7 +52,7 @@ export const login = createAsyncThunk(
   async (credentials: LoginCredentials, { rejectWithValue }) => {
     try {
       const response = await api.post<LoginResponse>('/api/auth/signin', credentials);
-      const { token, id, email, roles } = response.data;
+      const { token, id, email, username, roles } = response.data;
       if (!token) return rejectWithValue('errors.auth.missingToken');
       if (typeof id !== 'number' || typeof email !== 'string' || !email) {
         return rejectWithValue('errors.auth.invalidServerResponse');
@@ -63,6 +64,7 @@ export const login = createAsyncThunk(
         user: {
           id,
           email,
+          username,
           role: roles?.length ? roles[0] : 'ROLE_USER',
         },
       };

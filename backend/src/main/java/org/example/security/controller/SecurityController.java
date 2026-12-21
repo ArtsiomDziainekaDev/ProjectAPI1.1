@@ -46,6 +46,7 @@ public class SecurityController {
                 jwt,
                 userDetails.getUser().getId(),
                 userDetails.getEmail(),
+                userDetails.getUser().getUsername(),
                 userDetails.getAuthorities().stream()
                         .map(item -> item.getAuthority())
                         .toArray(String[]::new)));
@@ -70,7 +71,10 @@ public class SecurityController {
             return ResponseEntity.badRequest().body("Błąd: Email jest już używany!");
         }
 
-        // Tworzy użytkownika
+        if (userService.existsByUsername(signUpRequest.getUsername().trim())) {
+            return ResponseEntity.badRequest().body("Błąd: Nazwa użytkownika jest już używana!");
+        }
+
         userService.createUser(signUpRequest.getUsername(), signUpRequest.getEmail(), signUpRequest.getPassword());
         
         // Zwraca komunikat o sukcesie
@@ -86,11 +90,12 @@ public class SecurityController {
                 "",
                 userDetails.getUser().getId(),
                 userDetails.getEmail(),
+                userDetails.getUser().getUsername(),
                 userDetails.getAuthorities().stream()
                         .map(item -> item.getAuthority())
                         .toArray(String[]::new)
             ));
         }
-        return ResponseEntity.status(401).body(new JwtResponse("", null, "", new String[0]));
+        return ResponseEntity.status(401).body(new JwtResponse("", null, "", "", new String[0]));
     }
 } 

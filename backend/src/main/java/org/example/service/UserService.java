@@ -14,6 +14,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.NoSuchElementException;
+
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -33,12 +35,17 @@ public class UserService implements UserDetailsService {
         return userRepository.existsByEmail(email);
     }
 
+    public boolean existsByUsername(String username) {
+        return userRepository.existsByUsername(username);
+    }
+
     public User createUser(String username, String email, String password) {
         Role userRole = roleRepository.findByName(ERole.ROLE_USER)
-            .orElseThrow(() -> new RuntimeException("Błąd: Rola USER nie została znaleziona."));
+            .orElseThrow(() -> new IllegalStateException("Błąd: Rola USER nie została znaleziona."));
 
         User user = new User();
-        user.setEmail(email);
+        user.setUsername(username.trim());
+        user.setEmail(email.trim());
         user.setPassword(passwordEncoder.encode(password));
         user.setRole(userRole);
         return userRepository.save(user);
@@ -46,6 +53,6 @@ public class UserService implements UserDetailsService {
 
     public User findByEmail(String email) {
         return userRepository.findByEmail(email)
-            .orElseThrow(() -> new RuntimeException("Użytkownik nie znaleziony"));
+            .orElseThrow(() -> new NoSuchElementException("Użytkownik nie znaleziony"));
     }
 }

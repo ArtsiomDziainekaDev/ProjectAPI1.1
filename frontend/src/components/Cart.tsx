@@ -23,6 +23,7 @@ import { removeFromCart, updateCartItemAmount, clearCart } from '../store/slices
 import type { RootState } from '../store';
 import axiosInstance from '../api/axios';
 import { useNavigate } from 'react-router-dom';
+import { handleApiError } from '../utils/errorHandler';
 
 const Cart: React.FC = () => {
   const dispatch = useDispatch();
@@ -64,8 +65,8 @@ const Cart: React.FC = () => {
       
       // Przekierowujemy na stronę zamówień
       navigate('/orders');
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Błąd podczas tworzenia zamówienia');
+    } catch (err) {
+      setError(handleApiError(err));
     } finally {
       setIsProcessing(false);
     }

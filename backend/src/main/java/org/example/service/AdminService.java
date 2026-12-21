@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -42,10 +43,10 @@ public class AdminService {
     @Transactional
     public void markOrderAsCollected(Long orderId) {
         Order order = orderRepository.findById(Objects.requireNonNull(orderId))
-                .orElseThrow(() -> new RuntimeException("Zamówienie nie znalezione"));
-        
+                .orElseThrow(() -> new NoSuchElementException("Zamówienie nie znalezione"));
+
         if (order.getStatus() != OrderStatus.PENDING_CONFIRMATION) {
-            throw new RuntimeException("Zamówienie musi czekać na potwierdzenie przed oznaczeniem jako odebrane/ukończone");
+            throw new IllegalArgumentException("Zamówienie musi czekać na potwierdzenie przed oznaczeniem jako odebrane/ukończone");
         }
         
         order.setStatus(OrderStatus.COMPLETED);
@@ -55,17 +56,16 @@ public class AdminService {
     @Transactional
     public AdminOrderDTO updateOrderStatus(Long orderId, OrderStatus newStatus) {
         Order order = orderRepository.findById(Objects.requireNonNull(orderId))
-                .orElseThrow(() -> new RuntimeException("Zamówienie nie znalezione"));
-        
-        // Walidacja przejścia statusu
-        if (order.getStatus() == OrderStatus.COMPLETED && 
+                .orElseThrow(() -> new NoSuchElementException("Zamówienie nie znalezione"));
+
+        if (order.getStatus() == OrderStatus.COMPLETED &&
             newStatus != OrderStatus.COMPLETED) {
-            throw new RuntimeException("Nie można zmienić statusu ukończonego zamówienia");
+            throw new IllegalArgumentException("Nie można zmienić statusu ukończonego zamówienia");
         }
-        
-        if (order.getStatus() == OrderStatus.CANCELLED && 
+
+        if (order.getStatus() == OrderStatus.CANCELLED &&
             newStatus != OrderStatus.CANCELLED) {
-            throw new RuntimeException("Nie można zmienić statusu anulowanego zamówienia");
+            throw new IllegalArgumentException("Nie można zmienić statusu anulowanego zamówienia");
         }
         
         order.setStatus(newStatus);

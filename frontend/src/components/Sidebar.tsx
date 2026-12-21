@@ -5,7 +5,6 @@ import {
   Box,
   Drawer,
   List,
-  ListItem,
   ListItemButton,
   ListItemIcon,
   ListItemText,
@@ -28,6 +27,7 @@ import { logout } from '../store/slices/authSlice';
 import { loadCart } from '../store/slices/cartSlice';
 import type { RootState } from '../store';
 import { useAppDispatch } from '../hooks/useAppDispatch';
+import SidebarNavItem from './SidebarNavItem';
 
 const SIDEBAR_WIDTH = 200;
 
@@ -80,7 +80,6 @@ const Sidebar: React.FC = () => {
         px: 1.5,
       }}
     >
-      {/* Logo */}
       <Box sx={{ px: 1.5, mb: 4, display: 'flex', alignItems: 'center', gap: 1 }}>
         {isMobile && (
           <IconButton
@@ -121,124 +120,36 @@ const Sidebar: React.FC = () => {
         </Box>
       </Box>
 
-      {/* Navigation */}
       <List sx={{ flex: 1, px: 0 }}>
-        {mainNavItems.map((item) => {
-          const active = isActive(item.path);
-          return (
-            <ListItem key={item.path} disablePadding sx={{ mb: 0.5 }}>
-              <ListItemButton
-                onClick={() => handleNavClick(item.path)}
-                sx={{
-                  borderRadius: 2.5,
-                  py: 1.2,
-                  px: 2,
-                  background: active
-                    ? 'linear-gradient(90deg, #e91e8c 0%, #ff6ec7 100%)'
-                    : 'transparent',
-                  boxShadow: active
-                    ? '0 4px 15px rgba(233, 30, 140, 0.3)'
-                    : 'none',
-                  '&:hover': {
-                    background: active
-                      ? 'linear-gradient(90deg, #e91e8c 0%, #ff6ec7 100%)'
-                      : 'rgba(255, 255, 255, 0.06)',
-                  },
-                  transition: 'all 0.2s ease',
-                }}
-              >
-                <ListItemIcon
-                  sx={{
-                    color: active ? '#fff' : 'rgba(255,255,255,0.6)',
-                    minWidth: 36,
-                    '& .MuiSvgIcon-root': { fontSize: '1.2rem' },
-                  }}
-                >
-                  {item.icon}
-                </ListItemIcon>
-                <ListItemText
-                  primary={item.label}
-                  primaryTypographyProps={{
-                    fontSize: '0.88rem',
-                    fontWeight: active ? 600 : 400,
-                    color: active ? '#fff' : 'rgba(255,255,255,0.7)',
-                  }}
-                />
-              </ListItemButton>
-            </ListItem>
-          );
-        })}
+        {mainNavItems.map((item) => (
+          <SidebarNavItem
+            key={item.path}
+            label={item.label}
+            icon={item.icon}
+            active={isActive(item.path)}
+            onClick={() => handleNavClick(item.path)}
+          />
+        ))}
 
-        {/* Admin link */}
         {isAdmin && (
           <>
             <Divider sx={{ my: 1, borderColor: 'rgba(255,255,255,0.08)' }} />
-            <ListItem disablePadding sx={{ mb: 0.5 }}>
-              <ListItemButton
-                onClick={() => handleNavClick('/admin')}
-                sx={{
-                  borderRadius: 2.5,
-                  py: 1.2,
-                  px: 2,
-                  background: isActive('/admin')
-                    ? 'linear-gradient(90deg, #e91e8c 0%, #ff6ec7 100%)'
-                    : 'transparent',
-                  '&:hover': {
-                    background: isActive('/admin')
-                      ? 'linear-gradient(90deg, #e91e8c 0%, #ff6ec7 100%)'
-                      : 'rgba(255, 255, 255, 0.06)',
-                  },
-                }}
-              >
-                <ListItemIcon sx={{ color: isActive('/admin') ? '#fff' : 'rgba(255,255,255,0.6)', minWidth: 36 }}>
-                  <AdminPanelSettingsIcon sx={{ fontSize: '1.2rem' }} />
-                </ListItemIcon>
-                <ListItemText
-                  primary="Admin"
-                  primaryTypographyProps={{
-                    fontSize: '0.88rem',
-                    fontWeight: isActive('/admin') ? 600 : 400,
-                    color: isActive('/admin') ? '#fff' : 'rgba(255,255,255,0.7)',
-                  }}
-                />
-              </ListItemButton>
-            </ListItem>
-
-            <ListItem disablePadding sx={{ mb: 0.5 }}>
-              <ListItemButton
-                onClick={() => handleNavClick('/cart')}
-                sx={{
-                  borderRadius: 2.5,
-                  py: 1.2,
-                  px: 2,
-                  background: isActive('/cart')
-                    ? 'linear-gradient(90deg, #e91e8c 0%, #ff6ec7 100%)'
-                    : 'transparent',
-                  '&:hover': {
-                    background: isActive('/cart')
-                      ? 'linear-gradient(90deg, #e91e8c 0%, #ff6ec7 100%)'
-                      : 'rgba(255, 255, 255, 0.06)',
-                  },
-                }}
-              >
-                <ListItemIcon sx={{ color: isActive('/cart') ? '#fff' : 'rgba(255,255,255,0.6)', minWidth: 36 }}>
-                  <ShoppingCartIcon sx={{ fontSize: '1.2rem' }} />
-                </ListItemIcon>
-                <ListItemText
-                  primary="Cart"
-                  primaryTypographyProps={{
-                    fontSize: '0.88rem',
-                    fontWeight: isActive('/cart') ? 600 : 400,
-                    color: isActive('/cart') ? '#fff' : 'rgba(255,255,255,0.7)',
-                  }}
-                />
-              </ListItemButton>
-            </ListItem>
+            <SidebarNavItem
+              label="Admin"
+              icon={<AdminPanelSettingsIcon />}
+              active={isActive('/admin')}
+              onClick={() => handleNavClick('/admin')}
+            />
+            <SidebarNavItem
+              label="Cart"
+              icon={<ShoppingCartIcon />}
+              active={isActive('/cart')}
+              onClick={() => handleNavClick('/cart')}
+            />
           </>
         )}
       </List>
 
-      {/* Logout */}
       <Box sx={{ px: 0.5, mb: 1 }}>
         <ListItemButton
           onClick={handleLogout}
@@ -262,7 +173,6 @@ const Sidebar: React.FC = () => {
         </ListItemButton>
       </Box>
 
-      {/* Market Status */}
       <Box
         sx={{
           mx: 0.5,
@@ -295,7 +205,6 @@ const Sidebar: React.FC = () => {
 
   return (
     <>
-      {/* Mobile hamburger button */}
       {isMobile && (
         <IconButton
           onClick={() => setMobileOpen(true)}
@@ -317,7 +226,6 @@ const Sidebar: React.FC = () => {
         </IconButton>
       )}
 
-      {/* Desktop sidebar */}
       {!isMobile && (
         <Box
           component="nav"
@@ -338,7 +246,6 @@ const Sidebar: React.FC = () => {
         </Box>
       )}
 
-      {/* Mobile drawer */}
       <Drawer
         variant="temporary"
         open={mobileOpen}

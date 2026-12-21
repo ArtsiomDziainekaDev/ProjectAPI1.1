@@ -21,61 +21,9 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 import axiosInstance from '../api/axios';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../store/index';
-
-interface Order {
-  id: number;
-  userId: number;
-  userEmail: string;
-  currencyId: number;
-  currencyCode: string;
-  amount: number;
-  totalPrice: number;
-  status: 'PENDING_PAYMENT' | 'PENDING_CONFIRMATION' | 'CONFIRMED' | 'IN_PROGRESS' | 'READY_FOR_PICKUP' | 'COMPLETED' | 'CANCELLED';
-  createdAt: string;
-  updatedAt: string;
-}
-
-const getStatusLabel = (status: Order['status']): string => {
-  switch (status) {
-    case 'PENDING_PAYMENT':
-      return 'Oczekuje płatności';
-    case 'PENDING_CONFIRMATION':
-      return 'Oczekuje potwierdzenia';
-    case 'CONFIRMED':
-      return 'Potwierdzony';
-    case 'IN_PROGRESS':
-      return 'W trakcie';
-    case 'READY_FOR_PICKUP':
-      return 'Gotowy do odbioru';
-    case 'COMPLETED':
-      return 'Zakończony';
-    case 'CANCELLED':
-      return 'Anulowany';
-    default:
-      return status;
-  }
-};
-
-const getStatusColor = (status: Order['status']) => {
-  switch (status) {
-    case 'PENDING_PAYMENT':
-      return 'warning';
-    case 'PENDING_CONFIRMATION':
-      return 'info';
-    case 'CONFIRMED':
-      return 'primary';
-    case 'IN_PROGRESS':
-      return 'secondary';
-    case 'READY_FOR_PICKUP':
-      return 'success';
-    case 'COMPLETED':
-      return 'success';
-    case 'CANCELLED':
-      return 'error';
-    default:
-      return 'default';
-  }
-};
+import type { Order, OrderStatus } from '../types';
+import { ORDER_STATUSES, orderStatusChipColor, orderStatusLabel } from '../orders/orderStatus';
+import { handleApiError } from '../utils/errorHandler';
 
 const Orders: React.FC = () => {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -88,25 +36,23 @@ const Orders: React.FC = () => {
       setLoading(true);
       setError(null);
       const response = await axiosInstance.get<Order[]>(
-        isAdmin ? '/api/orders' : '/api/orders/my'
+        isAdmin ? '/api/admin/orders' : '/api/orders/my'
       );
       setOrders(response.data);
-    } catch (err: any) {
-      console.error('Error fetching orders:', err);
-      setError(err.response?.data?.message || 'Błąd podczas ładowania zamówień');
+    } catch (err) {
+      setError(handleApiError(err));
     } finally {
       setLoading(false);
     }
   };
 
-  const handleStatusChange = async (orderId: number, newStatus: Order['status']) => {
+  const handleStatusChange = async (orderId: number, newStatus: OrderStatus) => {
     try {
       setError(null);
-      await axiosInstance.put(`/api/orders/${orderId}/status`, newStatus);
+      await axiosInstance.put(`/api/admin/orders/${orderId}/status`, { newStatus });
       await fetchOrders();
-    } catch (err: any) {
-      console.error('Error updating order status:', err);
-      setError(err.response?.data?.message || 'Błąd podczas aktualizacji statusu zamówienia');
+    } catch (err) {
+      setError(handleApiError(err));
     }
   };
 
@@ -201,21 +147,17 @@ const Orders: React.FC = () => {
                     <FormControl size="small" sx={{ minWidth: 180 }}>
                       <Select
                         value={order.status}
-                        onChange={(e) => handleStatusChange(order.id, e.target.value as Order['status'])}
+                        onChange={(e) => handleStatusChange(order.id, e.target.value as OrderStatus)}
                       >
-                        <MenuItem value="PENDING_PAYMENT">{getStatusLabel('PENDING_PAYMENT')}</MenuItem>
-                        <MenuItem value="PENDING_CONFIRMATION">{getStatusLabel('PENDING_CONFIRMATION')}</MenuItem>
-                        <MenuItem value="CONFIRMED">{getStatusLabel('CONFIRMED')}</MenuItem>
-                        <MenuItem value="IN_PROGRESS">{getStatusLabel('IN_PROGRESS')}</MenuItem>
-                        <MenuItem value="READY_FOR_PICKUP">{getStatusLabel('READY_FOR_PICKUP')}</MenuItem>
-                        <MenuItem value="COMPLETED">{getStatusLabel('COMPLETED')}</MenuItem>
-                        <MenuItem value="CANCELLED">{getStatusLabel('CANCELLED')}</MenuItem>
+                        {ORDER_STATUSES.map((status) => (
+                          <MenuItem key={status} value={status}>{orderStatusLabel(status)}</MenuItem>
+                        ))}
                       </Select>
                     </FormControl>
                   ) : (
                     <Chip
-                      label={getStatusLabel(order.status)}
-                      color={getStatusColor(order.status)}
+                      label={orderStatusLabel(order.status)}
+                      color={orderStatusChipColor(order.status)}
                       size="small"
                     />
                   )}

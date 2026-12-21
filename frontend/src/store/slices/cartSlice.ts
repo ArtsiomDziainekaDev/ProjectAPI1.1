@@ -43,8 +43,8 @@ const saveCartToStorage = (state: CartState) => {
       total: state.total,
     });
     localStorage.setItem(getCurrentUserStorageKey(), serializedState);
-  } catch (err) {
-    console.error('Error saving cart to localStorage:', err);
+  } catch {
+    // Cart stays in memory if localStorage is unavailable.
   }
 };
 

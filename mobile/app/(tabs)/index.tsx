@@ -5,11 +5,7 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  TouchableOpacity,
-  TextInput,
-  ActivityIndicator,
   Alert,
-  Platform,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import FadeInScreen from '../../src/components/FadeInScreen';
@@ -19,7 +15,8 @@ import { spacing } from '../../src/theme/spacing';
 import { useAppDispatch, useAppSelector } from '../../src/hooks/useRedux';
 import { fetchCrypto } from '../../src/store/slices/cryptoSlice';
 import { createOrder } from '../../src/store/slices/ordersSlice';
-import { getCryptoMeta } from '../../src/services/cryptoService';
+import { CalculatorCard } from '../../src/home/CalculatorCard';
+import { FavoriteCoins } from '../../src/home/FavoriteCoins';
 import { isTranslationKey, TranslationKey, useI18n } from '../../src/i18n';
 
 interface Currency {
@@ -106,12 +103,14 @@ export default function HomeScreen(): React.JSX.Element {
           setFavorites(data);
         }
       } catch {
-        /* Leave favorites empty when they cannot be loaded. */
+        if (!cancelled) {
+          Alert.alert(t('common.error'), t('home.favoritesLoadFailed'));
+        }
       }
     };
     fetchFavorites();
     return () => { cancelled = true; };
-  }, []);
+  }, [t]);
 
   const cryptoCurrencies = useMemo<Currency[]>(
     () =>
@@ -206,9 +205,9 @@ export default function HomeScreen(): React.JSX.Element {
       await api.delete(`/api/crypto/favorites/${symbol}`);
       setFavorites((prev) => prev.filter((f) => f !== symbol));
     } catch {
-      /* Keep the UI responsive if the favorite update fails. */
+      Alert.alert(t('common.error'), t('home.favoriteUpdateFailed'));
     }
-  }, []);
+  }, [t]);
 
   const handleAddFavorite = useCallback(async (symbol: string) => {
     if (favorites.length >= MAX_FAVORITES) {
@@ -219,7 +218,7 @@ export default function HomeScreen(): React.JSX.Element {
       await api.post(`/api/crypto/favorites/${symbol}`);
       setFavorites((prev) => (prev.includes(symbol) ? prev : [...prev, symbol]));
     } catch {
-      /* Keep the UI responsive if the favorite update fails. */
+      Alert.alert(t('common.error'), t('home.favoriteUpdateFailed'));
     }
   }, [favorites.length, t]);
 
@@ -254,167 +253,40 @@ export default function HomeScreen(): React.JSX.Element {
           </View>
         </View>
 
-        <View style={styles.calcCard}>
-          {initialLoading ? (
-            <ActivityIndicator size="large" color={colors.primary} style={{ paddingVertical: 40 }} />
-          ) : (
-            <>
-              <Text style={styles.label}>{t('home.from')}</Text>
-              <TouchableOpacity
-                style={styles.selector}
-                onPress={() => setShowFromPicker(!showFromPicker)}
-                activeOpacity={0.8}
-              >
-                <Text style={styles.selectorIcon}>{fromInfo?.icon}</Text>
-                <Text style={styles.selectorText}>{fromInfo?.name} ({fromCurrency})</Text>
-                <MaterialCommunityIcons name="chevron-down" size={20} color={colors.textMuted} />
-              </TouchableOpacity>
-              {showFromPicker && (
-                <View style={styles.pickerList}>
-                  {allCurrencies.map((c) => (
-                    <TouchableOpacity
-                      key={c.symbol}
-                      style={[styles.pickerItem, c.symbol === fromCurrency && styles.pickerItemActive]}
-                      onPress={() => { setFromCurrency(c.symbol); setShowFromPicker(false); }}
-                    >
-                      <Text style={styles.pickerItemText}>{c.icon} {c.name} ({c.symbol})</Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              )}
-              <TextInput
-                style={[styles.amountInput, !isAmountValid && styles.amountInputInvalid]}
-                value={fromAmount}
-                onChangeText={setFromAmount}
-                keyboardType="decimal-pad"
-                placeholderTextColor={colors.textMuted}
-                placeholder="0.00"
-              />
-              {!isAmountValid && (
-                <Text style={styles.errorText}>{t('home.positiveNumber')}</Text>
-              )}
+        <CalculatorCard
+          loading={initialLoading}
+          currencies={allCurrencies}
+          fromCurrency={fromCurrency}
+          toCurrency={toCurrency}
+          fromAmount={fromAmount}
+          converted={converted}
+          exchangeRate={exchangeRate}
+          amountValid={isAmountValid}
+          ordering={createLoading}
+          showFromPicker={showFromPicker}
+          showToPicker={showToPicker}
+          fromInfo={fromInfo}
+          toInfo={toInfo}
+          t={t}
+          onFromCurrency={(symbol) => { setFromCurrency(symbol); setShowFromPicker(false); }}
+          onToCurrency={(symbol) => { setToCurrency(symbol); setShowToPicker(false); }}
+          onAmount={setFromAmount}
+          onToggleFromPicker={() => setShowFromPicker((open) => !open)}
+          onToggleToPicker={() => setShowToPicker((open) => !open)}
+          onSwap={handleSwap}
+          onPlaceOrder={handlePlaceOrder}
+        />
 
-              <View style={styles.swapRow}>
-                <TouchableOpacity style={styles.swapButton} onPress={handleSwap} activeOpacity={0.8}>
-                  <MaterialCommunityIcons name="swap-vertical" size={22} color="#fff" />
-                </TouchableOpacity>
-              </View>
-
-              <Text style={styles.label}>{t('home.to')}</Text>
-              <TouchableOpacity
-                style={styles.selector}
-                onPress={() => setShowToPicker(!showToPicker)}
-                activeOpacity={0.8}
-              >
-                <Text style={styles.selectorIcon}>{toInfo?.icon}</Text>
-                <Text style={styles.selectorText}>{toInfo?.name} ({toCurrency})</Text>
-                <MaterialCommunityIcons name="chevron-down" size={20} color={colors.textMuted} />
-              </TouchableOpacity>
-              {showToPicker && (
-                <View style={styles.pickerList}>
-                  {allCurrencies.map((c) => (
-                    <TouchableOpacity
-                      key={c.symbol}
-                      style={[styles.pickerItem, c.symbol === toCurrency && styles.pickerItemActive]}
-                      onPress={() => { setToCurrency(c.symbol); setShowToPicker(false); }}
-                    >
-                      <Text style={styles.pickerItemText}>{c.icon} {c.name} ({c.symbol})</Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              )}
-              <View style={styles.resultInput}>
-                <Text style={styles.resultText}>{converted}</Text>
-              </View>
-
-              <View style={styles.rateRow}>
-                <Text style={styles.rateLabel}>{t('home.exchangeRate')}</Text>
-                <Text style={styles.rateValue}>1 {fromCurrency} = {exchangeRate} {toCurrency}</Text>
-              </View>
-
-              <TouchableOpacity
-                style={[styles.placeOrderBtn, (createLoading || !isAmountValid) && { opacity: 0.7 }]}
-                onPress={handlePlaceOrder}
-                disabled={createLoading || !isAmountValid}
-                activeOpacity={0.8}
-              >
-                {createLoading ? (
-                  <ActivityIndicator color="#000" size="small" />
-                ) : (
-                  <>
-                    <MaterialCommunityIcons name="cart" size={20} color="#000" style={{ marginRight: 8 }} />
-                    <Text style={styles.placeOrderText}>{t('home.placeOrder')}</Text>
-                  </>
-                )}
-              </TouchableOpacity>
-            </>
-          )}
-        </View>
-
-        <View style={styles.favHeader}>
-          <Text style={styles.favTitle}>{t('home.favoriteCoins')}</Text>
-          <TouchableOpacity
-            style={[styles.favEditBtn, isEditingFavs && styles.favEditBtnActive]}
-            onPress={() => setIsEditingFavs(!isEditingFavs)}
-          >
-            <MaterialCommunityIcons name="pencil" size={16} color={isEditingFavs ? '#e91e8c' : colors.textMuted} />
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.favGrid}>
-          {favoriteCryptos.map((crypto) => {
-            const isPositive = crypto.change24h >= 0;
-            return (
-              <View
-                key={crypto.symbol}
-                style={styles.favCard}
-              >
-                {isEditingFavs && (
-                  <TouchableOpacity
-                    style={styles.favCloseBtn}
-                    onPress={() => handleRemoveFavorite(crypto.symbol)}
-                  >
-                    <MaterialCommunityIcons name="close" size={14} color="#ff5252" />
-                  </TouchableOpacity>
-                )}
-                <View style={styles.priceCardTop}>
-                  <Text style={styles.priceCardIcon}>{crypto.icon}</Text>
-                  <View style={styles.priceCardChange}>
-                    <MaterialCommunityIcons
-                      name={isPositive ? 'trending-up' : 'trending-down'}
-                      size={14}
-                      color={isPositive ? colors.success : colors.error}
-                    />
-                    <Text style={[styles.priceCardChangeText, { color: isPositive ? colors.success : colors.error }]}>
-                      {isPositive ? '+' : ''}{crypto.change24h.toFixed(1)}%
-                    </Text>
-                  </View>
-                </View>
-                <Text style={styles.priceCardName}>{crypto.name}</Text>
-                <Text style={styles.priceCardSymbol}>1 {crypto.symbol}</Text>
-                <Text style={styles.priceCardPrice}>
-                  ${crypto.price.toLocaleString(undefined, { maximumFractionDigits: 0 })}
-                </Text>
-              </View>
-            );
-          })}
-
-          {isEditingFavs && favorites.length < MAX_FAVORITES && availableToAdd.length > 0 && (
-            <View style={styles.addFavCard}>
-              <Text style={styles.addFavText}>{t('home.addCoin')}</Text>
-              {availableToAdd.map((c) => (
-                <TouchableOpacity
-                  key={c.symbol}
-                  style={styles.addFavItem}
-                  onPress={() => handleAddFavorite(c.symbol)}
-                >
-                  <MaterialCommunityIcons name="plus" size={16} color={colors.text} />
-                  <Text style={styles.addFavItemText}>{getCryptoMeta(c.symbol).icon} {c.symbol}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          )}
-        </View>
+        <FavoriteCoins
+          favorites={favoriteCryptos}
+          availableToAdd={availableToAdd}
+          editing={isEditingFavs}
+          canAdd={favorites.length < MAX_FAVORITES}
+          t={t}
+          onToggleEdit={() => setIsEditingFavs((editing) => !editing)}
+          onRemove={handleRemoveFavorite}
+          onAdd={handleAddFavorite}
+        />
       </ScrollView>
     </FadeInScreen>
   );
@@ -431,98 +303,4 @@ const styles = StyleSheet.create({
   },
   title: { fontSize: 22, fontWeight: '800', color: colors.text },
   subtitle: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
-  calcCard: {
-    backgroundColor: colors.surface,
-    borderRadius: 20, padding: spacing.lg,
-    borderWidth: 1, borderColor: colors.border,
-    marginBottom: spacing.md,
-  },
-  label: { fontSize: 13, color: colors.textSecondary, fontWeight: '500', marginBottom: 8 },
-  selector: {
-    flexDirection: 'row', alignItems: 'center', gap: 8,
-    backgroundColor: colors.surfaceLight, borderRadius: 14,
-    paddingHorizontal: 14, paddingVertical: 14,
-    borderWidth: 1, borderColor: colors.border, marginBottom: 8,
-  },
-  selectorIcon: { fontSize: 20, color: '#fff' },
-  selectorText: { flex: 1, color: colors.text, fontSize: 15, fontWeight: '600' },
-  pickerList: {
-    backgroundColor: colors.surfaceLight, borderRadius: 14,
-    borderWidth: 1, borderColor: colors.border, marginBottom: 8, overflow: 'hidden',
-  },
-  pickerItem: { paddingHorizontal: 14, paddingVertical: 12 },
-  pickerItemActive: { backgroundColor: colors.surfaceActive },
-  pickerItemText: { color: colors.text, fontSize: 14 },
-  amountInput: {
-    backgroundColor: colors.surfaceLight, borderRadius: 14,
-    paddingHorizontal: 16, paddingVertical: 14,
-    borderWidth: 1, borderColor: colors.border,
-    color: colors.text, fontSize: 20, fontWeight: '600',
-    marginBottom: 4,
-  },
-  amountInputInvalid: { borderColor: colors.error },
-  errorText: { color: colors.error, fontSize: 12, marginBottom: 4 },
-  swapRow: { alignItems: 'center', marginVertical: 12 },
-  swapButton: {
-    width: 44, height: 44, borderRadius: 22,
-    justifyContent: 'center', alignItems: 'center',
-    ...Platform.select({
-      ios: { shadowColor: colors.primary, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 8 },
-      android: { elevation: 6 },
-    }),
-    backgroundColor: colors.primary,
-  },
-  resultInput: {
-    borderRadius: 14, paddingHorizontal: 16, paddingVertical: 14,
-    borderWidth: 1, borderColor: colors.borderActive,
-    backgroundColor: colors.surfaceActive, marginBottom: 16,
-  },
-  resultText: { color: colors.text, fontSize: 20, fontWeight: '600' },
-  rateRow: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 12, marginBottom: 16,
-  },
-  rateLabel: { fontSize: 13, color: colors.textMuted },
-  rateValue: { fontSize: 13, color: colors.textSecondary, fontWeight: '600' },
-  placeOrderBtn: {
-    backgroundColor: '#00e676', borderRadius: 14,
-    paddingVertical: 16, flexDirection: 'row',
-    justifyContent: 'center', alignItems: 'center',
-  },
-  placeOrderText: { color: '#000', fontSize: 16, fontWeight: '700' },
-  favHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
-  favTitle: { fontSize: 18, fontWeight: '700', color: colors.text },
-  favEditBtn: {
-    width: 32, height: 32, borderRadius: 16,
-    backgroundColor: colors.surfaceLight, justifyContent: 'center', alignItems: 'center',
-  },
-  favEditBtnActive: { backgroundColor: 'rgba(233,30,140,0.2)' },
-  favGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'center' },
-  favCard: {
-    width: '45%', backgroundColor: colors.surface, borderRadius: 18,
-    padding: spacing.md, borderWidth: 1, borderColor: colors.border,
-    position: 'relative',
-  },
-  favCloseBtn: {
-    position: 'absolute', top: 8, right: 8, width: 24, height: 24, borderRadius: 12,
-    backgroundColor: 'rgba(255,0,0,0.1)', justifyContent: 'center', alignItems: 'center', zIndex: 1,
-  },
-  addFavCard: {
-    width: '45%', backgroundColor: colors.surfaceLight, borderRadius: 18,
-    padding: spacing.md, borderWidth: 1, borderColor: colors.border, borderStyle: 'dashed',
-    justifyContent: 'center', alignItems: 'center',
-  },
-  addFavText: { fontSize: 13, color: colors.textMuted, marginBottom: 8 },
-  addFavItem: {
-    flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface,
-    paddingHorizontal: 8, paddingVertical: 6, borderRadius: 8, marginBottom: 4, width: '100%',
-  },
-  addFavItemText: { color: colors.text, fontSize: 12, marginLeft: 4 },
-  priceCardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  priceCardIcon: { fontSize: 24, color: '#fff' },
-  priceCardChange: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  priceCardChangeText: { fontSize: 13, fontWeight: '600' },
-  priceCardName: { fontSize: 16, fontWeight: '700', color: colors.text },
-  priceCardSymbol: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
-  priceCardPrice: { fontSize: 22, fontWeight: '800', color: colors.text, marginTop: 8 },
 });

@@ -36,11 +36,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     ) throws ServletException, IOException {
         try {
             String jwt = jwtUtils.parseJwt(request);
-            log.debug("JWT token from request: {}", jwt);
-            
+
             if (jwt != null && jwtUtils.validateJwtToken(jwt)) {
                 String username = jwtUtils.getUserNameFromJwtToken(jwt);
-                log.debug("Username from token: {}", username);
 
                 UserDetails userDetails = userService.loadUserByUsername(username);
                 UsernamePasswordAuthenticationToken authentication =
@@ -51,9 +49,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
                 SecurityContextHolder.getContext().setAuthentication(authentication);
-                log.debug("Successfully set authentication in SecurityContext");
-            } else {
-                log.debug("No valid JWT token found in request");
             }
         } catch (Exception e) {
             log.error("Cannot set user authentication: {}", e.getMessage(), e);
@@ -66,9 +61,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected boolean shouldNotFilter(@NonNull HttpServletRequest request) throws ServletException {
         String path = request.getRequestURI();
         String method = request.getMethod();
-        
-        log.debug("Checking if should not filter - Path: {}, Method: {}", path, method);
-        
+
         // Skip OPTIONS and public auth endpoints
         return HttpMethod.OPTIONS.matches(Objects.requireNonNull(method)) ||
                path.equals("/api/auth/signin") || 

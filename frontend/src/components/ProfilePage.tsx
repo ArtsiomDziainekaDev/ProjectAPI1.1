@@ -7,14 +7,9 @@ import {
   Chip,
   Tabs,
   Tab,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
   CircularProgress,
   Avatar,
+  Alert,
 } from '@mui/material';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
@@ -22,15 +17,10 @@ import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../store';
 import axiosInstance from '../api/axios';
-
-interface Order {
-  id: number;
-  currencyCode: string;
-  amount: number;
-  totalPrice: number;
-  status: string;
-  createdAt: string;
-}
+import type { Order } from '../types';
+import ProfileOrderHistory from '../profile/ProfileOrderHistory';
+import { CRYPTO_CONFIG } from '../crypto/chartUtils';
+import { handleApiError } from '../utils/errorHandler';
 
 interface Holding {
   symbol: string;
@@ -39,26 +29,8 @@ interface Holding {
   icon: string;
 }
 
-const getCryptoIcon = (symbol: string): string => {
-  const icons: Record<string, string> = {
-    BTC: '₿',
-    ETH: 'Ξ',
-    SOL: '◎',
-    BNB: '◆',
-    ADA: '₳',
-    DOT: '●',
-    LINK: '⬡',
-    LTC: 'Ł',
-    XRP: '✕',
-    DOGE: 'Ð',
-    AVAX: '▲',
-    MATIC: '⬟',
-    UNI: '🦄',
-    ATOM: '⚛',
-    FIL: '◈',
-  };
-  return icons[symbol] ?? '◇';
-};
+const getCryptoIcon = (symbol: string): string =>
+  CRYPTO_CONFIG.find((crypto) => crypto.symbol === symbol)?.icon ?? '◇';
 
 const buildHoldings = (orders: Order[]): Holding[] => {
   const holdings = new Map<string, Holding>();
@@ -77,18 +49,12 @@ const buildHoldings = (orders: Order[]): Holding[] => {
   return Array.from(holdings.values()).sort((a, b) => b.value - a.value);
 };
 
-const getStatusColor = (status: string): string => {
-  if (status === 'COMPLETED') return '#00e676';
-  if (status === 'CANCELLED') return '#ff5252';
-  return '#ffd600';
-};
-
-const formatStatus = (status: string): string => status.replace(/_/g, ' ').toLowerCase();
 
 const ProfilePage: React.FC = () => {
   const [activeTab, setActiveTab] = useState(0);
   const [orders, setOrders] = useState<Order[]>([]);
   const [loadingOrders, setLoadingOrders] = useState(false);
+  const [ordersError, setOrdersError] = useState<string | null>(null);
   const { user } = useSelector((state: RootState) => state.auth);
 
   const holdings = buildHoldings(orders);
@@ -104,8 +70,10 @@ const ProfilePage: React.FC = () => {
       try {
         const response = await axiosInstance.get<Order[]>('/api/orders/my');
         setOrders(response.data);
-      } catch {
+        setOrdersError(null);
+      } catch (err) {
         setOrders([]);
+        setOrdersError(handleApiError(err));
       } finally {
         setLoadingOrders(false);
       }
@@ -115,7 +83,6 @@ const ProfilePage: React.FC = () => {
 
   return (
     <Box sx={{ animation: 'fadeInUp 0.5s ease-out' }}>
-      {/* Header */}
       <Box sx={{ mb: 4 }}>
         <Typography variant="h4" sx={{ fontWeight: 800, fontSize: { xs: '1.5rem', md: '1.8rem' }, mb: 0.5 }}>
           Profile & Orders
@@ -125,7 +92,10 @@ const ProfilePage: React.FC = () => {
         </Typography>
       </Box>
 
-      {/* Profile Card */}
+      {ordersError && (
+        <Alert severity="error" sx={{ mb: 3 }}>{ordersError}</Alert>
+      )}
+
       <Card
         sx={{
           mb: 3,
@@ -136,7 +106,6 @@ const ProfilePage: React.FC = () => {
         }}
       >
         <CardContent sx={{ p: '0 !important' }}>
-          {/* User Info */}
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 3 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
               <Avatar
@@ -151,7 +120,7 @@ const ProfilePage: React.FC = () => {
               </Avatar>
               <Box>
                 <Typography sx={{ fontWeight: 700, fontSize: '1.2rem' }}>
-                  {user?.email?.split('@')[0] || 'Guest'}
+                  {user?.username || user?.email?.split('@')[0] || 'Guest'}
                 </Typography>
                 <Typography sx={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.45)', mb: 0.8 }}>
                   {user?.email || 'Not signed in'}
@@ -174,7 +143,6 @@ const ProfilePage: React.FC = () => {
             </Box>
           </Box>
 
-          {/* Stats */}
           <Box
             sx={{
               display: 'flex',
@@ -210,7 +178,6 @@ const ProfilePage: React.FC = () => {
         </CardContent>
       </Card>
 
-      {/* Tabs */}
       <Box sx={{ mb: 3 }}>
         <Tabs
           value={activeTab}
@@ -246,10 +213,8 @@ const ProfilePage: React.FC = () => {
         </Tabs>
       </Box>
 
-      {/* Tab Content */}
       {activeTab === 0 && (
         <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', md: 'row' } }}>
-          {/* Your Holdings */}
           <Card
             sx={{
               flex: 1,
@@ -300,7 +265,6 @@ const ProfilePage: React.FC = () => {
             </CardContent>
           </Card>
 
-          {/* Recent Activity */}
           <Card
             sx={{
               flex: 1,
@@ -359,85 +323,7 @@ const ProfilePage: React.FC = () => {
         </Box>
       )}
 
-      {activeTab === 1 && (
-        <Card
-          sx={{
-            p: 0,
-            background: 'rgba(255, 255, 255, 0.04)',
-            backdropFilter: 'blur(20px)',
-            border: '1px solid rgba(255,255,255,0.06)',
-            overflow: 'auto',
-            animation: 'fadeInUp 0.4s ease-out',
-          }}
-        >
-          {loadingOrders ? (
-            <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
-              <CircularProgress sx={{ color: '#e91e8c' }} />
-            </Box>
-          ) : orders.length > 0 ? (
-            <TableContainer>
-              <Table>
-                <TableHead>
-                  <TableRow>
-                    <TableCell>Order ID</TableCell>
-                    <TableCell>Crypto</TableCell>
-                    <TableCell align="right">Amount</TableCell>
-                    <TableCell align="right">Total</TableCell>
-                    <TableCell>Status</TableCell>
-                    <TableCell>Date</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {orders.map((order) => {
-                    const statusColor = getStatusColor(order.status);
-                    const statusLabel = formatStatus(order.status);
-
-                    return (
-                      <TableRow
-                        key={order.id}
-                        sx={{
-                          '&:hover': { background: 'rgba(255,255,255,0.02)' },
-                          transition: 'background 0.2s',
-                        }}
-                      >
-                        <TableCell sx={{ fontWeight: 600, color: '#fff' }}>
-                          #ORD-{order.id.toString().padStart(3, '0')}
-                        </TableCell>
-                        <TableCell sx={{ fontWeight: 600 }}>{order.currencyCode}</TableCell>
-                        <TableCell align="right">{order.amount}</TableCell>
-                        <TableCell align="right" sx={{ fontWeight: 700, color: '#fff' }}>
-                          {(order.totalPrice || 0).toFixed(2)} PLN
-                        </TableCell>
-                        <TableCell>
-                          <Chip
-                            label={statusLabel}
-                            size="small"
-                            sx={{
-                              bgcolor: `${statusColor}15`,
-                              color: statusColor,
-                              fontWeight: 600,
-                              fontSize: '0.7rem',
-                              height: 24,
-                              border: `1px solid ${statusColor}30`,
-                            }}
-                          />
-                        </TableCell>
-                        <TableCell sx={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.82rem' }}>
-                          {new Date(order.createdAt).toLocaleString()}
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          ) : (
-            <Box sx={{ py: 6, textAlign: 'center', color: 'rgba(255,255,255,0.45)' }}>
-              No orders yet
-            </Box>
-          )}
-        </Card>
-      )}
+      {activeTab === 1 && <ProfileOrderHistory orders={orders} loading={loadingOrders} />}
     </Box>
   );
 };

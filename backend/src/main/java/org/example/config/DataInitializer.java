@@ -40,9 +40,10 @@ public class DataInitializer {
     private void initUsers() {
         if (!userRepository.existsByEmail("admin@example.com")) {
             Role adminRole = roleRepository.findByName(ERole.ROLE_ADMIN)
-                .orElseThrow(() -> new RuntimeException("Admin role not found"));
+                .orElseThrow(() -> new IllegalStateException("Admin role not found"));
 
             User admin = new User();
+            admin.setUsername("admin");
             admin.setEmail("admin@example.com");
             admin.setPassword(passwordEncoder.encode("admin"));
             admin.setRole(adminRole);
@@ -51,13 +52,21 @@ public class DataInitializer {
 
         if (!userRepository.existsByEmail("user@example.com")) {
             Role userRole = roleRepository.findByName(ERole.ROLE_USER)
-                .orElseThrow(() -> new RuntimeException("User role not found"));
+                .orElseThrow(() -> new IllegalStateException("User role not found"));
 
             User user = new User();
+            user.setUsername("user");
             user.setEmail("user@example.com");
             user.setPassword(passwordEncoder.encode("user"));
             user.setRole(userRole);
             userRepository.save(user);
         }
+
+        userRepository.findAll().forEach(existing -> {
+            if (existing.getUsername() == null || existing.getUsername().isBlank()) {
+                existing.setUsername(existing.getEmail().split("@")[0] + "_" + existing.getId());
+                userRepository.save(existing);
+            }
+        });
     }
 } 

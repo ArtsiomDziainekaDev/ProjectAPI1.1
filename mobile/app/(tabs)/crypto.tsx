@@ -12,7 +12,7 @@ import {
   Animated,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { LineChart } from 'react-native-chart-kit';
+import { ChartPanel } from '../../src/crypto/ChartPanel';
 import { colors } from '../../src/theme/colors';
 import { spacing } from '../../src/theme/spacing';
 import { useAppDispatch, useAppSelector } from '../../src/hooks/useRedux';
@@ -22,7 +22,6 @@ import type { CryptoView } from '../../src/types';
 import type { TimeFilter } from '../../src/services/cryptoService';
 import { useI18n } from '../../src/i18n';
 
-const TIME_FILTERS: ReadonlyArray<TimeFilter> = ['1H', '24H', '7D', '1M', '1Y'];
 const REFRESH_INTERVAL_MS = 30_000;
 
 const formatPrice = (p: number): string => {
@@ -153,7 +152,6 @@ export default function CryptoScreen(): React.JSX.Element {
   }, [cryptos, selectedIndex, timeFilter]);
 
   const activeCrypto = cryptos[selectedIndex];
-  const isPositive = (activeCrypto?.priceChangePercent24h ?? 0) >= 0;
   const chartWidth = width - spacing.md * 2 - 8;
 
   const listHeader = useMemo(() => (
@@ -176,85 +174,17 @@ export default function CryptoScreen(): React.JSX.Element {
       )}
 
       {activeCrypto && (
-        <View style={styles.chartCard}>
-          <View style={styles.chartHeader}>
-            <View style={styles.chartCoinInfo}>
-              <Text style={styles.chartCoinIconPlain}>{activeCrypto.icon}</Text>
-              <View>
-                <Text style={styles.chartCoinName}>{activeCrypto.name}</Text>
-                <Text style={styles.chartCoinSymbol}>{activeCrypto.symbol}/USDT</Text>
-              </View>
-            </View>
-          </View>
-
-          <View style={styles.chartPriceRow}>
-            <Text style={styles.chartPrice}>{formatPrice(activeCrypto.marketPrice)}</Text>
-            <View style={[styles.changeBadge, { backgroundColor: isPositive ? colors.successLight : colors.errorLight }]}>
-              <MaterialCommunityIcons
-                name={isPositive ? 'trending-up' : 'trending-down'}
-                size={14}
-                color={isPositive ? colors.success : colors.error}
-              />
-              <Text style={[styles.changeBadgeText, { color: isPositive ? colors.success : colors.error }]}>
-                {isPositive ? '+' : ''}{activeCrypto.priceChangePercent24h.toFixed(2)}%
-              </Text>
-            </View>
-          </View>
-
-          <View style={styles.timeFilters}>
-            {TIME_FILTERS.map((f) => (
-              <TouchableOpacity
-                key={f}
-                style={[styles.timeBtn, timeFilter === f && styles.timeBtnActive]}
-                onPress={() => setTimeFilter(f)}
-                activeOpacity={0.7}
-              >
-                <Text style={[styles.timeBtnText, timeFilter === f && styles.timeBtnTextActive]}>
-                  {f}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-
-          <View style={styles.chartContainer}>
-            {chartLoading ? (
-              <View style={styles.chartLoading}>
-                <ActivityIndicator size="small" color={colors.primary} />
-              </View>
-            ) : chartData.length > 0 ? (
-              <LineChart
-                data={{
-                  labels: chartLabels,
-                  datasets: [{ data: chartData }],
-                }}
-                width={chartWidth}
-                height={200}
-                withInnerLines={false}
-                withOuterLines={false}
-                withDots={false}
-                withShadow={false}
-                chartConfig={{
-                  backgroundColor: 'transparent',
-                  backgroundGradientFrom: 'rgba(26, 5, 51, 0)',
-                  backgroundGradientTo: 'rgba(26, 5, 51, 0)',
-                  decimalPlaces: 2,
-                  color: () => activeCrypto.chartColor,
-                  labelColor: () => 'rgba(255, 255, 255, 0.3)',
-                  propsForBackgroundLines: { stroke: 'transparent' },
-                  propsForLabels: { fontSize: 10 },
-                  fillShadowGradientFrom: activeCrypto.chartColor,
-                  fillShadowGradientFromOpacity: 0.2,
-                  fillShadowGradientTo: activeCrypto.chartColor,
-                  fillShadowGradientToOpacity: 0,
-                }}
-                bezier
-                style={{ borderRadius: 12, marginLeft: -16 }}
-              />
-            ) : (
-              <Text style={styles.noChart}>{t('crypto.noChart')}</Text>
-            )}
-          </View>
-        </View>
+        <ChartPanel
+          crypto={activeCrypto}
+          timeFilter={timeFilter}
+          chartData={chartData}
+          chartLabels={chartLabels}
+          chartLoading={chartLoading}
+          chartWidth={chartWidth}
+          formatPrice={formatPrice}
+          t={t}
+          onTimeFilter={setTimeFilter}
+        />
       )}
 
       <View style={styles.listHeader}>
@@ -262,7 +192,7 @@ export default function CryptoScreen(): React.JSX.Element {
         <Text style={styles.listCount}>{t('crypto.count', { count: cryptos.length })}</Text>
       </View>
     </View>
-  ), [activeCrypto, chartData, chartLabels, chartLoading, chartWidth, cryptos.length, fromCache, isPositive, t, timeFilter]);
+  ), [activeCrypto, chartData, chartLabels, chartLoading, chartWidth, cryptos.length, fromCache, t, timeFilter]);
 
   if (loading && cryptos.length === 0) {
     return (
