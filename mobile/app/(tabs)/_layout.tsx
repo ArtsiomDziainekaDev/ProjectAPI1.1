@@ -1,101 +1,102 @@
-import React, { useState } from 'react';
-import { View, StyleSheet, TouchableOpacity, ActivityIndicator, useWindowDimensions } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Platform, useWindowDimensions } from 'react-native';
+import { BlurTargetView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Redirect, Stack } from 'expo-router';
+import { Redirect, Stack, usePathname, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAppSelector } from '../../src/hooks/useRedux';
 import { colors } from '../../src/theme/colors';
 import Sidebar, { SIDEBAR_WIDTH } from '../../src/components/Sidebar';
+import { mainNavItems, accountNavItems, isSidebarRouteActive } from '../../src/components/sidebar/nav';
+import { useI18n } from '../../src/i18n';
+import GlassTabBar from '../../src/components/GlassTabBar';
+
+const activeIcons = ['home', 'chart-line', 'newspaper', 'account'] as const;
+const inactiveIcons = ['home-outline', 'chart-line', 'newspaper-variant-outline', 'account-outline'] as const;
+const tabs = [...mainNavItems, ...accountNavItems];
 
 export default function MainLayout(): React.JSX.Element {
   const { isAuthenticated, authChecked } = useAppSelector((s) => s.auth);
   const { width } = useWindowDimensions();
   const isDesktop = width >= 768;
   const insets = useSafeAreaInsets();
-
+  const router = useRouter();
+  const pathname = usePathname();
+  const segments = useSegments() as string[];
+  const { t } = useI18n();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const blurTarget = useRef<React.ComponentRef<typeof View>>(null);
+  const currentTab = tabs.findIndex((item) => isSidebarRouteActive(item.path, pathname, segments));
+  const activeTab = currentTab < 0 && (segments.includes('settings') || segments.includes('edit-profile'))
+    ? tabs.length - 1 : currentTab;
+  const screens = <Stack screenOptions={{ headerShown: false, animation: 'none' }} />;
 
-  // Wait for the initial token check before deciding. Without this, a hard load
-  // of a deep route (e.g. /settings) redirects to /login because checkAuth has
-  // not resolved yet on the first render.
   if (!authChecked) {
-    return (
-      <View style={styles.loader}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
+    return <View style={styles.loader}><ActivityIndicator size="large" color={colors.primary} /></View>;
   }
-
-  if (!isAuthenticated) {
-    return <Redirect href="/(auth)/login" />;
-  }
+  if (!isAuthenticated) return <Redirect href="/(auth)/login" />;
 
   return (
-    <View style={styles.container}>
-      <StatusBar style="light" />
-
-      <Sidebar
-        isOpen={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
-        isDesktop={isDesktop}
-      />
-
-      <View style={[styles.mainContent, isDesktop && { marginLeft: SIDEBAR_WIDTH }]}>
+    <View style={[styles.container, isDesktop && { flexDirection: 'row-reverse' }]}>
+      <StatusBar style="dark" />
+      <View style={styles.main}>
         {!isDesktop && (
-          <TouchableOpacity
-            style={[styles.floatingMenuBtn, { top: insets.top + 16 }]}
-            onPress={() => setSidebarOpen(true)}
-            activeOpacity={0.8}
-          >
-            <MaterialCommunityIcons name="menu" size={24} color="#fff" />
-          </TouchableOpacity>
+          <View style={[styles.header, { paddingTop: insets.top }]}>
+            <View style={styles.brand}>
+              <View style={styles.brandIcon}>
+                <MaterialCommunityIcons name="swap-horizontal-bold" size={21} color="#FFFFFF" />
+              </View>
+              <Text style={styles.brandText} numberOfLines={1}>{t('common.appName')}</Text>
+            </View>
+            <TouchableOpacity
+              style={styles.menuButton}
+              onPress={() => setSidebarOpen(true)}
+              accessibilityRole="button"
+              accessibilityLabel={t('nav.main')}
+            >
+              <MaterialCommunityIcons name="menu" size={24} color={colors.text} />
+            </TouchableOpacity>
+          </View>
         )}
-
-        <View style={styles.contentContainer}>
-          <Stack screenOptions={{ headerShown: false, animation: 'none' }} />
-        </View>
+        {Platform.OS === 'android' && !isDesktop ? (
+          <BlurTargetView ref={blurTarget} style={styles.content}>{screens}</BlurTargetView>
+        ) : <View style={styles.content}>{screens}</View>}
+        {!isDesktop && (
+          <GlassTabBar
+            tabs={tabs.map((item, index) => ({
+              key: item.labelKey, label: t(item.labelKey),
+              activeIcon: activeIcons[index], inactiveIcon: inactiveIcons[index],
+            }))}
+            activeIndex={activeTab}
+            bottomInset={insets.bottom}
+            blurTarget={blurTarget}
+            onSelect={(index) => router.navigate(tabs[index].path)}
+          />
+        )}
       </View>
+      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} isDesktop={isDesktop} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  loader: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: colors.background,
-  },
-  container: {
-    flex: 1,
+  loader: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.background },
+  container: { flex: 1, flexDirection: 'row', backgroundColor: colors.background },
+  main: { flex: 1, backgroundColor: colors.background },
+  content: { flex: 1 },
+  header: {
+    backgroundColor: colors.surface,
+    minHeight: 52,
+    paddingHorizontal: 16,
     flexDirection: 'row',
-    backgroundColor: colors.background,
-  },
-  mainContent: {
-    flex: 1,
-    flexDirection: 'column',
-    backgroundColor: colors.background,
-  },
-  floatingMenuBtn: {
-    position: 'absolute',
-    left: 16,
-    zIndex: 90,
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.2)',
-    justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.4,
-    shadowRadius: 8,
-    elevation: 8,
+    justifyContent: 'space-between',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.border,
   },
-  contentContainer: {
-    flex: 1,
-  },
+  brand: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  brandIcon: { width: 32, height: 32, borderRadius: 10, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  brandText: { flexShrink: 1, fontSize: 18, fontWeight: '800', color: colors.text, letterSpacing: -0.5 },
+  menuButton: { width: 44, height: 44, justifyContent: 'center', alignItems: 'center' },
 });

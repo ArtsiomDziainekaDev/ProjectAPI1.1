@@ -9,12 +9,13 @@ import {
   Animated,
 } from 'react-native';
 import { router } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import FadeInScreen from '../components/FadeInScreen';
 import haptics from '../utils/haptics';
 import { colors } from '../theme/colors';
 import { spacing } from '../theme/spacing';
+import { FLOATING_TAB_BAR_SPACE } from '../theme/layout';
 import { useAppDispatch, useAppSelector } from '../hooks/useRedux';
 import { loadProfile, saveProfile, updateSettings } from '../store/slices/profileSlice';
 import { useI18n } from '../i18n';
@@ -23,7 +24,7 @@ import { AvatarPicker } from '../profile/AvatarPicker';
 import { ProfileFields } from '../profile/ProfileFields';
 
 export default function EditProfileScreen(): React.JSX.Element {
-  const insets = useSafeAreaInsets();
+
   const dispatch = useAppDispatch();
   const { t } = useI18n();
   const { settings, loaded } = useAppSelector((s) => s.profile);
@@ -106,7 +107,7 @@ export default function EditProfileScreen(): React.JSX.Element {
     <FadeInScreen>
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={[styles.container, { paddingTop: insets.top + 16 }]}
+        contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
@@ -119,7 +120,7 @@ export default function EditProfileScreen(): React.JSX.Element {
             }}
             activeOpacity={0.7}
           >
-            <MaterialCommunityIcons name="arrow-left" size={24} color="#fff" />
+            <MaterialCommunityIcons name="arrow-left" size={24} color={colors.text} />
           </TouchableOpacity>
           <View>
             <Text style={styles.headerTitle}>{t('editProfile.title')}</Text>
@@ -158,7 +159,7 @@ export default function EditProfileScreen(): React.JSX.Element {
 
 const styles = StyleSheet.create({
   scroll: { flex: 1, backgroundColor: colors.background },
-  container: { padding: spacing.md, paddingBottom: 60 },
+  container: { padding: spacing.md, paddingBottom: FLOATING_TAB_BAR_SPACE },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -169,7 +170,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: colors.surfaceLight,
     justifyContent: 'center',
     alignItems: 'center',
   },

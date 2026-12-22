@@ -1,3 +1,4 @@
+import CurrencyIcon from '../components/CurrencyIcon';
 import React from 'react';
 import {
   Box,
@@ -92,7 +93,7 @@ const CryptoTable: React.FC<CryptoTableProps> = ({
                       fontSize: '0.9rem', border: `1px solid ${crypto.chartColor}35`,
                       flexShrink: 0,
                     }}>
-                      {crypto.icon}
+                      <CurrencyIcon symbol={crypto.symbol} size={28} />
                     </Box>
                     <Box>
                       <Typography sx={{ fontWeight: 600, fontSize: '0.88rem', lineHeight: 1.2 }}>{crypto.name}</Typography>
