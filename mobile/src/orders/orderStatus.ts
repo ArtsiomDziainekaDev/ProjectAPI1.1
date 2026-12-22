@@ -37,6 +37,6 @@ export function orderStatusStyle(status: OrderStatus): { bg: string; color: stri
     case 'PENDING_CONFIRMATION':
       return { bg: colors.warningLight, color: colors.warning };
     default:
-      return { bg: 'rgba(233,30,140,0.12)', color: colors.primary };
+      return { bg: colors.surfaceActive, color: colors.primaryDark };
   }
 }

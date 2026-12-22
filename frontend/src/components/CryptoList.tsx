@@ -1,3 +1,4 @@
+import CurrencyIcon from './CurrencyIcon';
 import React, { useEffect, useState } from 'react';
 import {
   Box,
@@ -160,7 +161,7 @@ const CryptoList: React.FC = () => {
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     fontSize: '1.1rem', border: `1px solid ${activeCrypto.chartColor}40`,
                   }}>
-                    {activeCrypto.icon}
+                    <CurrencyIcon symbol={activeCrypto.symbol} size={32} />
                   </Box>
                   <Box>
                     <Typography sx={{ fontWeight: 700, fontSize: '1.15rem' }}>{activeCrypto.name}</Typography>

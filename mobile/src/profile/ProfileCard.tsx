@@ -101,9 +101,9 @@ const styles = StyleSheet.create({
   avatar: {
     width: 56, height: 56, borderRadius: 28,
     justifyContent: 'center', alignItems: 'center',
-    borderWidth: 2, borderColor: 'rgba(255,255,255,0.15)',
+    borderWidth: 2, borderColor: colors.borderActive,
     overflow: 'hidden',
-    backgroundColor: 'rgba(233, 30, 140, 0.5)',
+    backgroundColor: colors.primary,
   },
   avatarImage: {
     width: '100%',
@@ -119,13 +119,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10, paddingVertical: 4,
     borderWidth: 1, borderColor: colors.border,
   },
-  roleText: { fontSize: 11, color: colors.textSecondary, fontWeight: '600' },
+  roleText: { fontSize: 12, color: colors.textSecondary, fontWeight: '600' },
   statsRow: {
     flexDirection: 'row', borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.md,
   },
   stat: { flex: 1 },
   statBorder: { borderLeftWidth: 1, borderLeftColor: colors.border, paddingLeft: spacing.sm },
   statLabel: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 4 },
-  statLabelText: { fontSize: 11, color: colors.textMuted },
+  statLabelText: { fontSize: 12, color: colors.textMuted },
   statValue: { fontSize: 16, fontWeight: '800', color: colors.text },
 });

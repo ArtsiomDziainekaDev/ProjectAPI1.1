@@ -7,6 +7,7 @@ import type { TimeFilter } from '../services/cryptoService';
 import type { TranslationKey } from '../i18n';
 import { colors } from '../theme/colors';
 import { spacing } from '../theme/spacing';
+import CurrencyIcon from '../components/CurrencyIcon';
 
 const TIME_FILTERS: ReadonlyArray<TimeFilter> = ['1H', '24H', '7D', '1M', '1Y'];
 
@@ -39,7 +40,7 @@ export function ChartPanel({
     <View style={styles.chartCard}>
       <View style={styles.chartHeader}>
         <View style={styles.chartCoinInfo}>
-          <Text style={styles.chartCoinIcon}>{crypto.icon}</Text>
+          <CurrencyIcon symbol={crypto.symbol} size={40} />
           <View>
             <Text style={styles.chartCoinName}>{crypto.name}</Text>
             <Text style={styles.chartCoinSymbol}>{crypto.symbol}/USDT</Text>
@@ -90,11 +91,11 @@ export function ChartPanel({
             withShadow={false}
             chartConfig={{
               backgroundColor: 'transparent',
-              backgroundGradientFrom: 'rgba(26, 5, 51, 0)',
-              backgroundGradientTo: 'rgba(26, 5, 51, 0)',
+              backgroundGradientFrom: 'rgba(255,255,255,0)',
+              backgroundGradientTo: 'rgba(255,255,255,0)',
               decimalPlaces: 2,
               color: () => crypto.chartColor,
-              labelColor: () => 'rgba(255, 255, 255, 0.3)',
+              labelColor: () => colors.textMuted,
               propsForBackgroundLines: { stroke: 'transparent' },
               propsForLabels: { fontSize: 10 },
               fillShadowGradientFrom: crypto.chartColor,
@@ -124,9 +125,9 @@ const styles = StyleSheet.create({
   },
   chartHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
   chartCoinInfo: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  chartCoinIcon: { fontSize: 26, color: '#fff', width: 32, textAlign: 'center' },
+  chartCoinIcon: { fontSize: 26, color: colors.text, width: 32, textAlign: 'center' },
   chartCoinName: { fontSize: 15, fontWeight: '700', color: colors.text },
-  chartCoinSymbol: { fontSize: 12, color: colors.textMuted },
+  chartCoinSymbol: { fontSize: 13, color: colors.textMuted },
   chartPriceRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 },
   chartPrice: { fontSize: 26, fontWeight: '800', color: colors.text, letterSpacing: -0.5 },
   changeBadge: {
@@ -148,9 +149,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  timeBtnActive: { backgroundColor: colors.success, borderColor: colors.success },
-  timeBtnText: { fontSize: 12, fontWeight: '600', color: colors.textMuted },
-  timeBtnTextActive: { color: '#000', fontWeight: '700' },
+  timeBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  timeBtnText: { fontSize: 13, fontWeight: '600', color: colors.textMuted },
+  timeBtnTextActive: { color: '#FFFFFF', fontWeight: '700' },
   chartContainer: { minHeight: 200, justifyContent: 'center', alignItems: 'center' },
   chartLoading: { height: 200, justifyContent: 'center', alignItems: 'center' },
   noChart: { color: colors.textMuted, textAlign: 'center', paddingVertical: 60, fontSize: 14 },

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 import {
   View,
   Text,
@@ -21,6 +21,7 @@ import { OrderCard } from '../../src/components/OrderCard';
 import haptics from '../../src/utils/haptics';
 import { colors } from '../../src/theme/colors';
 import { spacing } from '../../src/theme/spacing';
+import { FLOATING_TAB_BAR_SPACE } from '../../src/theme/layout';
 import { getCryptoMeta } from '../../src/services/cryptoService';
 import { PortfolioPanel, type Holding } from '../../src/profile/PortfolioPanel';
 import { ProfileCard } from '../../src/profile/ProfileCard';
@@ -49,7 +50,7 @@ function buildHoldings(orders: OrderDTO[]): Holding[] {
 
 export default function ProfileScreen(): React.JSX.Element {
   const dispatch = useAppDispatch();
-  const insets = useSafeAreaInsets();
+
   const { language, t } = useI18n();
   const { user } = useAppSelector((s) => s.auth);
   const { myOrders, loading, error, fromCache } = useAppSelector((s) => s.orders);
@@ -113,7 +114,7 @@ export default function ProfileScreen(): React.JSX.Element {
   return (
     <FadeInScreen>
       <ScrollView
-        contentContainerStyle={[styles.container, { paddingTop: insets.top + 70 }]}
+        contentContainerStyle={styles.container}
         style={styles.scroll}
         showsVerticalScrollIndicator={false}
       >
@@ -147,9 +148,9 @@ export default function ProfileScreen(): React.JSX.Element {
           onPress={() => router.push('/settings')}
           activeOpacity={0.8}
         >
-          <MaterialCommunityIcons name="cog-outline" size={22} color="#fff" style={{ marginRight: 12 }} />
+          <MaterialCommunityIcons name="cog-outline" size={22} color={colors.primary} style={{ marginRight: 12 }} />
           <Text style={styles.mainSettingsButtonText}>{t('nav.settings')}</Text>
-          <MaterialCommunityIcons name="chevron-right" size={22} color="rgba(255,255,255,0.3)" style={{ marginLeft: 'auto' }} />
+          <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textMuted} style={{ marginLeft: 'auto' }} />
         </TouchableOpacity>
 
         <View style={styles.tabsContainer}>
@@ -249,7 +250,7 @@ export default function ProfileScreen(): React.JSX.Element {
 
 const styles = StyleSheet.create({
   scroll: { flex: 1, backgroundColor: colors.background },
-  container: { padding: spacing.md, paddingBottom: spacing.xl },
+  container: { padding: spacing.md, paddingBottom: FLOATING_TAB_BAR_SPACE },
 
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: spacing.md },
   headerIcon: {
@@ -262,16 +263,16 @@ const styles = StyleSheet.create({
   mainSettingsButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: colors.surface,
     paddingVertical: 14,
     paddingHorizontal: 16,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: colors.border,
     marginBottom: spacing.md,
   },
   mainSettingsButtonText: {
-    color: '#fff',
+    color: colors.text,
     fontSize: 16,
     fontWeight: '600',
   },
@@ -305,7 +306,7 @@ const styles = StyleSheet.create({
   section: { marginBottom: spacing.lg },
   sectionTitle: { fontSize: 16, fontWeight: '700', color: colors.text, marginBottom: spacing.md },
 
-  emptySubtext: { color: colors.textMuted, fontSize: 12, marginTop: 4, textAlign: 'center', paddingHorizontal: spacing.md },
+  emptySubtext: { color: colors.textMuted, fontSize: 13, marginTop: 4, textAlign: 'center', paddingHorizontal: spacing.md },
 
   loadingContainer: { padding: spacing.xl, alignItems: 'center' },
   emptyWrap: { alignItems: 'center', paddingTop: spacing.xl },
@@ -315,7 +316,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.warningLight, padding: spacing.sm, borderRadius: 8, marginBottom: 12,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
   },
-  offlineText: { color: colors.warning, fontSize: 12, fontWeight: '500' },
+  offlineText: { color: colors.warning, fontSize: 13, fontWeight: '500' },
 
   adminButton: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
@@ -326,7 +327,7 @@ const styles = StyleSheet.create({
   logoutButton: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
     gap: spacing.sm, paddingVertical: 14, borderRadius: 14,
-    backgroundColor: colors.errorLight, borderWidth: 1, borderColor: 'rgba(255,82,82,0.2)',
+    backgroundColor: colors.errorLight, borderWidth: 1, borderColor: colors.errorLight,
   },
   logoutText: { color: colors.error, fontSize: 15, fontWeight: '600' },
 });

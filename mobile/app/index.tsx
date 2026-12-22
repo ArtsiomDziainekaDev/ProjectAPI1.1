@@ -2,6 +2,7 @@ import React from 'react';
 import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { Redirect } from 'expo-router';
 import { useAppSelector } from '../src/hooks/useRedux';
+import { colors } from '../src/theme/colors';
 
 /**
  * Ekran startowy — przekierowuje do logowania lub do zakładek w zależności od stanu auth.
@@ -12,7 +13,7 @@ export default function Index(): React.JSX.Element {
   if (!authChecked) {
     return (
       <View style={styles.centered}>
-        <ActivityIndicator size="large" color="#6366f1" />
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
@@ -29,6 +30,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#0f172a',
+    backgroundColor: colors.background,
   },
 });

@@ -3,7 +3,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { colors } from '../theme/colors';
 import { spacing } from '../theme/spacing';
-import { getCryptoMeta } from '../services/cryptoService';
+import CurrencyIcon from '../components/CurrencyIcon';
 import type { TranslationKey } from '../i18n';
 
 export interface FavoriteCurrency {
@@ -43,22 +43,37 @@ export function FavoriteCoins({
           style={[styles.favEditBtn, editing && styles.favEditBtnActive]}
           onPress={onToggleEdit}
         >
-          <MaterialCommunityIcons name="pencil" size={16} color={editing ? '#e91e8c' : colors.textMuted} />
+          <MaterialCommunityIcons name="pencil" size={16} color={editing ? colors.primary : colors.textMuted} />
         </TouchableOpacity>
       </View>
 
       <View style={styles.favGrid}>
+        {favorites.length === 0 && !editing && (
+          <TouchableOpacity style={styles.emptyFavorites} onPress={onToggleEdit} accessibilityRole="button">
+            <MaterialCommunityIcons name="plus-circle-outline" size={22} color={colors.primary} />
+            <Text style={styles.emptyFavoritesText}>{t('home.addCoin')}</Text>
+          </TouchableOpacity>
+        )}
         {favorites.map((crypto) => {
           const isPositive = crypto.change24h >= 0;
           return (
             <View key={crypto.symbol} style={styles.favCard}>
               {editing && (
                 <TouchableOpacity style={styles.favCloseBtn} onPress={() => onRemove(crypto.symbol)}>
-                  <MaterialCommunityIcons name="close" size={14} color="#ff5252" />
+                  <MaterialCommunityIcons name="close" size={14} color={colors.error} />
                 </TouchableOpacity>
               )}
-              <View style={styles.priceCardTop}>
-                <Text style={styles.priceCardIcon}>{crypto.icon}</Text>
+              <View style={styles.coinAvatar}>
+                <CurrencyIcon symbol={crypto.symbol} size={36} />
+              </View>
+              <View style={styles.coinDetails}>
+                <Text style={styles.priceCardName}>{crypto.name}</Text>
+                <Text style={styles.priceCardSymbol}>{crypto.symbol}</Text>
+              </View>
+              <View style={styles.coinValue}>
+                <Text style={styles.priceCardPrice}>
+                  ${crypto.price.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                </Text>
                 <View style={styles.priceCardChange}>
                   <MaterialCommunityIcons
                     name={isPositive ? 'trending-up' : 'trending-down'}
@@ -70,11 +85,6 @@ export function FavoriteCoins({
                   </Text>
                 </View>
               </View>
-              <Text style={styles.priceCardName}>{crypto.name}</Text>
-              <Text style={styles.priceCardSymbol}>1 {crypto.symbol}</Text>
-              <Text style={styles.priceCardPrice}>
-                ${crypto.price.toLocaleString(undefined, { maximumFractionDigits: 0 })}
-              </Text>
             </View>
           );
         })}
@@ -85,7 +95,8 @@ export function FavoriteCoins({
             {availableToAdd.map((crypto) => (
               <TouchableOpacity key={crypto.symbol} style={styles.addFavItem} onPress={() => onAdd(crypto.symbol)}>
                 <MaterialCommunityIcons name="plus" size={16} color={colors.text} />
-                <Text style={styles.addFavItemText}>{getCryptoMeta(crypto.symbol).icon} {crypto.symbol}</Text>
+                <CurrencyIcon symbol={crypto.symbol} size={22} />
+                <Text style={styles.addFavItemText}>{crypto.symbol}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -102,19 +113,31 @@ const styles = StyleSheet.create({
     width: 32, height: 32, borderRadius: 16,
     backgroundColor: colors.surfaceLight, justifyContent: 'center', alignItems: 'center',
   },
-  favEditBtnActive: { backgroundColor: 'rgba(233,30,140,0.2)' },
-  favGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'center' },
+  favEditBtnActive: { backgroundColor: colors.surfaceActive },
+  favGrid: { gap: 8 },
+  emptyFavorites: {
+    flexDirection: 'row', alignItems: 'center', gap: 10,
+    padding: 16, borderRadius: 16, backgroundColor: colors.surface,
+    borderWidth: 1, borderColor: colors.border,
+  },
+  emptyFavoritesText: { color: colors.primaryDark, fontSize: 15, fontWeight: '600' },
   favCard: {
-    width: '45%', backgroundColor: colors.surface, borderRadius: 18,
+    flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 16,
     padding: spacing.md, borderWidth: 1, borderColor: colors.border,
     position: 'relative',
   },
+  coinAvatar: {
+    width: 44, height: 44, borderRadius: 22,
+    justifyContent: 'center', alignItems: 'center',
+  },
+  coinDetails: { flex: 1 },
+  coinValue: { alignItems: 'flex-end' },
   favCloseBtn: {
     position: 'absolute', top: 8, right: 8, width: 24, height: 24, borderRadius: 12,
-    backgroundColor: 'rgba(255,0,0,0.1)', justifyContent: 'center', alignItems: 'center', zIndex: 1,
+    backgroundColor: colors.errorLight, justifyContent: 'center', alignItems: 'center', zIndex: 1,
   },
   addFavCard: {
-    width: '45%', backgroundColor: colors.surfaceLight, borderRadius: 18,
+    width: '100%', backgroundColor: colors.surfaceLight, borderRadius: 16,
     padding: spacing.md, borderWidth: 1, borderColor: colors.border, borderStyle: 'dashed',
     justifyContent: 'center', alignItems: 'center',
   },
@@ -123,12 +146,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface,
     paddingHorizontal: 8, paddingVertical: 6, borderRadius: 8, marginBottom: 4, width: '100%',
   },
-  addFavItemText: { color: colors.text, fontSize: 12, marginLeft: 4 },
-  priceCardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  priceCardIcon: { fontSize: 24, color: '#fff' },
+  addFavItemText: { color: colors.text, fontSize: 13, marginLeft: 4 },
+  priceCardIcon: { fontSize: 23, color: colors.primaryDark, fontWeight: '700' },
   priceCardChange: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   priceCardChangeText: { fontSize: 13, fontWeight: '600' },
   priceCardName: { fontSize: 16, fontWeight: '700', color: colors.text },
-  priceCardSymbol: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
-  priceCardPrice: { fontSize: 22, fontWeight: '800', color: colors.text, marginTop: 8 },
+  priceCardSymbol: { fontSize: 13, color: colors.textMuted, marginTop: 2 },
+  priceCardPrice: { fontSize: 16, fontWeight: '700', color: colors.text },
 });

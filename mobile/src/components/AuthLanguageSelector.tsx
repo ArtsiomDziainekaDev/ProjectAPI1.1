@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
   },
   label: {
     color: colors.textMuted,
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '600',
     marginBottom: 8,
   },
@@ -70,10 +70,10 @@ const styles = StyleSheet.create({
   },
   optionText: {
     color: colors.textSecondary,
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '700',
   },
   optionTextActive: {
-    color: '#fff',
+    color: '#FFFFFF',
   },
 });

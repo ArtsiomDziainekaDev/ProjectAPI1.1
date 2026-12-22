@@ -53,15 +53,15 @@ export function PickerModal<T extends string>({
     }
   }, [visible, modalOpacity, modalScale, isWeb]);
 
-  const ModalBody = isWeb ? View : Animated.View;
-  const modalBodyStyle = isWeb
-    ? styles.modalContent
-    : [styles.modalContent, { opacity: modalOpacity, transform: [{ scale: modalScale }] }];
+  const modalBodyStyle = [
+    styles.modalContent,
+    !isWeb && { opacity: modalOpacity, transform: [{ scale: modalScale }] },
+  ];
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <Pressable style={styles.modalOverlay} onPress={onClose}>
-        <ModalBody style={modalBodyStyle}>
+        <Animated.View style={modalBodyStyle}>
           <Pressable onPress={(event) => event.stopPropagation()}>
             <Text style={styles.modalTitle}>{title}</Text>
             <View style={styles.pickerList}>
@@ -90,7 +90,7 @@ export function PickerModal<T extends string>({
               <Text style={styles.modalCancelText}>{cancelLabel}</Text>
             </TouchableOpacity>
           </Pressable>
-        </ModalBody>
+        </Animated.View>
       </Pressable>
     </Modal>
   );
@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
   },
   modalContent: {
-    backgroundColor: 'rgba(40, 10, 70, 0.98)',
+    backgroundColor: colors.surface,
     borderRadius: 20,
     padding: spacing.lg,
     width: '100%',
@@ -140,9 +140,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceLight,
   },
   pickerItemActive: {
-    backgroundColor: 'rgba(233,30,140,0.12)',
+    backgroundColor: colors.surfaceActive,
     borderWidth: 1,
-    borderColor: 'rgba(233,30,140,0.3)',
+    borderColor: colors.borderActive,
   },
   pickerItemText: { fontSize: 15, color: colors.text, fontWeight: '500' },
   pickerItemTextActive: { color: colors.primary, fontWeight: '700' },

@@ -18,6 +18,7 @@ import { useConnectivity } from '../../src/hooks/useConnectivity';
 import haptics from '../../src/utils/haptics';
 import FadeInScreen from '../../src/components/FadeInScreen';
 import AuthLanguageSelector from '../../src/components/AuthLanguageSelector';
+import AuthBrand from '../../src/components/AuthBrand';
 import { colors } from '../../src/theme/colors';
 import { spacing } from '../../src/theme/spacing';
 import { isTranslationKey, useI18n } from '../../src/i18n';
@@ -114,9 +115,11 @@ export default function RegisterScreen(): React.JSX.Element {
                   },
                 ]}
             >
+              <AuthBrand />
               <AuthLanguageSelector />
               <Text style={styles.title}>{t('auth.createAccount')}</Text>
               {errorText ? <Text style={styles.error}>{errorText}</Text> : null}
+              <Text style={styles.fieldLabel}>{t('common.username')}</Text>
               <TextInput
                   style={styles.input}
                   placeholder={t('common.username')}
@@ -125,6 +128,7 @@ export default function RegisterScreen(): React.JSX.Element {
                   onChangeText={setUsername}
                   editable={!loading}
               />
+              <Text style={styles.fieldLabel}>{t('common.email')}</Text>
               <TextInput
                   style={styles.input}
                   placeholder={t('common.email')}
@@ -135,6 +139,7 @@ export default function RegisterScreen(): React.JSX.Element {
                   keyboardType="email-address"
                   editable={!loading}
               />
+              <Text style={styles.fieldLabel}>{t('common.password')}</Text>
               <TextInput
                   style={styles.input}
                   placeholder={t('auth.passwordMin')}
@@ -196,12 +201,13 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   title: {
-    fontSize: 22,
+    fontSize: 26,
     fontWeight: '700',
     color: colors.text,
     marginBottom: spacing.md,
     textAlign: 'center',
   },
+  fieldLabel: { color: colors.textSecondary, fontSize: 14, fontWeight: '600', marginBottom: 6 },
   error: {
     color: colors.error,
     fontSize: 14,

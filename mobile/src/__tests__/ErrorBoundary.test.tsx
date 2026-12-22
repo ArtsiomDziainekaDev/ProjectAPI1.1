@@ -22,8 +22,8 @@ describe('ErrorBoundary', () => {
     (console.error as jest.Mock).mockRestore();
   });
 
-  it('renders error UI when child throws', () => {
-    render(
+  it('renders error UI when child throws', async () => {
+    await render(
       <ErrorBoundary>
         <Throw />
       </ErrorBoundary>
@@ -32,8 +32,8 @@ describe('ErrorBoundary', () => {
     expect(screen.getByText(/Test error/)).toBeTruthy();
   });
 
-  it('renders children when there is no error', () => {
-    render(
+  it('renders children when there is no error', async () => {
+    await render(
       <ErrorBoundary>
         <Ok />
       </ErrorBoundary>
@@ -42,8 +42,8 @@ describe('ErrorBoundary', () => {
     expect(screen.queryByText(/Coś poszło nie tak/)).toBeNull();
   });
 
-  it('shows retry button when error occurs', () => {
-    render(
+  it('shows retry button when error occurs', async () => {
+    await render(
       <ErrorBoundary>
         <Throw />
       </ErrorBoundary>

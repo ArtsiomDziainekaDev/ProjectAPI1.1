@@ -19,6 +19,7 @@ import { getBaseURL } from '../../src/api/client';
 import haptics from '../../src/utils/haptics';
 import FadeInScreen from '../../src/components/FadeInScreen';
 import AuthLanguageSelector from '../../src/components/AuthLanguageSelector';
+import AuthBrand from '../../src/components/AuthBrand';
 import { colors } from '../../src/theme/colors';
 import { spacing } from '../../src/theme/spacing';
 import { isTranslationKey, useI18n } from '../../src/i18n';
@@ -108,6 +109,7 @@ export default function LoginScreen(): React.JSX.Element {
                   },
                 ]}
             >
+              <AuthBrand />
               <AuthLanguageSelector />
               <Text style={styles.title}>{t('auth.signIn')}</Text>
               {errorText ? (
@@ -116,6 +118,7 @@ export default function LoginScreen(): React.JSX.Element {
                     <Text style={styles.apiHint}>{t('auth.apiAddress', { url: getBaseURL() })}</Text>
                   </>
               ) : null}
+              <Text style={styles.fieldLabel}>{t('common.email')}</Text>
               <TextInput
                   style={styles.input}
                   placeholder={t('common.email')}
@@ -126,6 +129,7 @@ export default function LoginScreen(): React.JSX.Element {
                   keyboardType="email-address"
                   editable={!loading}
               />
+              <Text style={styles.fieldLabel}>{t('common.password')}</Text>
               <TextInput
                   style={styles.input}
                   placeholder={t('common.password')}
@@ -187,12 +191,13 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   title: {
-    fontSize: 22,
+    fontSize: 26,
     fontWeight: '700',
     color: colors.text,
     marginBottom: spacing.md,
     textAlign: 'center',
   },
+  fieldLabel: { color: colors.textSecondary, fontSize: 14, fontWeight: '600', marginBottom: 6 },
   error: {
     color: colors.error,
     fontSize: 14,
@@ -200,7 +205,7 @@ const styles = StyleSheet.create({
   },
   apiHint: {
     color: colors.textSecondary,
-    fontSize: 12,
+    fontSize: 13,
     marginBottom: spacing.sm,
   },
   input: {
