@@ -48,7 +48,7 @@ export function SidebarContent({
           <MaterialCommunityIcons
             name={item.icon}
             size={20}
-            color={active ? colors.primary : colors.textSecondary}
+            color={active ? '#fff' : 'rgba(255,255,255,0.6)'}
           />
           <Text style={[styles.navText, active && styles.navTextActive]}>{t(item.labelKey)}</Text>
         </TouchableOpacity>
@@ -81,7 +81,7 @@ export function SidebarContent({
               <MaterialCommunityIcons
                 name={ADMIN_NAV_ITEM.icon}
                 size={20}
-                color={isActive(ADMIN_NAV_ITEM.path) ? colors.primary : colors.textSecondary}
+                color={isActive(ADMIN_NAV_ITEM.path) ? '#fff' : 'rgba(255,255,255,0.6)'}
               />
               <Text style={[styles.navText, isActive(ADMIN_NAV_ITEM.path) && styles.navTextActive]}>
                 {t(ADMIN_NAV_ITEM.labelKey)}
@@ -95,7 +95,7 @@ export function SidebarContent({
 
       <View style={styles.bottomSection}>
         <TouchableOpacity style={styles.logoutBtn} onPress={onLogout} activeOpacity={0.8}>
-          <MaterialCommunityIcons name="logout" size={20} color={colors.textSecondary} />
+          <MaterialCommunityIcons name="logout" size={20} color="rgba(255,255,255,0.5)" />
           <Text style={styles.logoutText}>{t('nav.logout')}</Text>
         </TouchableOpacity>
 
@@ -133,17 +133,17 @@ const styles = StyleSheet.create({
   logoText: {
     fontSize: 18,
     fontWeight: '800',
-    color: colors.text,
+    color: '#fff',
   },
   logoSubtext: {
-    fontSize: 12,
-    color: colors.textSecondary,
+    fontSize: 11,
+    color: 'rgba(255,255,255,0.45)',
     marginTop: 2,
   },
   sectionLabel: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '700',
-    color: colors.textMuted,
+    color: 'rgba(255,255,255,0.35)',
     letterSpacing: 1.1,
     marginBottom: 6,
     marginTop: 4,
@@ -161,21 +161,21 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   navItemActive: {
-    backgroundColor: colors.surfaceActive,
+    backgroundColor: colors.primary,
   },
   navText: {
     fontSize: 14,
-    color: colors.textSecondary,
+    color: 'rgba(255,255,255,0.7)',
     fontWeight: '400',
     marginLeft: 12,
   },
   navTextActive: {
-    color: colors.primary,
+    color: '#fff',
     fontWeight: '600',
   },
   divider: {
     height: 1,
-    backgroundColor: colors.border,
+    backgroundColor: 'rgba(255,255,255,0.08)',
     marginVertical: 8,
     marginHorizontal: 16,
   },
@@ -192,24 +192,24 @@ const styles = StyleSheet.create({
   },
   logoutText: {
     fontSize: 13,
-    color: colors.textSecondary,
+    color: 'rgba(255,255,255,0.5)',
     marginLeft: 12,
   },
   connectionStatus: {
-    backgroundColor: colors.successLight,
+    backgroundColor: 'rgba(0, 230, 118, 0.1)',
     padding: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: colors.successLight,
+    borderColor: 'rgba(0, 230, 118, 0.15)',
   },
   connectionStatusOffline: {
-    backgroundColor: colors.errorLight,
-    borderColor: colors.errorLight,
+    backgroundColor: 'rgba(255, 82, 82, 0.1)',
+    borderColor: 'rgba(255, 82, 82, 0.2)',
   },
   connectionStatusTitle: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '600',
-    color: colors.text,
+    color: '#fff',
   },
   connectionStatusRow: {
     flexDirection: 'row',
@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
     marginRight: 6,
   },
   connectionStatusText: {
-    fontSize: 12,
-    color: colors.textSecondary,
+    fontSize: 11,
+    color: 'rgba(255,255,255,0.55)',
   },
 });

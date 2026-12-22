@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   View,
   Text,
@@ -12,7 +12,6 @@ import FadeInScreen from '../../src/components/FadeInScreen';
 import { api } from '../../src/api/client';
 import { colors } from '../../src/theme/colors';
 import { spacing } from '../../src/theme/spacing';
-import { FLOATING_TAB_BAR_SPACE } from '../../src/theme/layout';
 import { useAppDispatch, useAppSelector } from '../../src/hooks/useRedux';
 import { fetchCrypto } from '../../src/store/slices/cryptoSlice';
 import { createOrder } from '../../src/store/slices/ordersSlice';
@@ -47,7 +46,7 @@ const REFRESH_INTERVAL_MS = 30_000;
 const MAX_FAVORITES = 3;
 
 export default function HomeScreen(): React.JSX.Element {
-
+  const insets = useSafeAreaInsets();
   const dispatch = useAppDispatch();
   const { t } = useI18n();
   const { list: cryptoList, loading: cryptoLoading } = useAppSelector((s) => s.crypto);
@@ -241,7 +240,7 @@ export default function HomeScreen(): React.JSX.Element {
     <FadeInScreen>
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={styles.container}
+        contentContainerStyle={[styles.container, { paddingTop: insets.top + 70 }]}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
@@ -295,7 +294,7 @@ export default function HomeScreen(): React.JSX.Element {
 
 const styles = StyleSheet.create({
   scroll: { flex: 1, backgroundColor: colors.background },
-  container: { padding: spacing.md, paddingBottom: FLOATING_TAB_BAR_SPACE },
+  container: { padding: spacing.md, paddingBottom: spacing.xl },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: spacing.lg },
   headerIcon: {
     width: 40, height: 40, borderRadius: 10,

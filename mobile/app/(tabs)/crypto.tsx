@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   View,
   Text,
@@ -13,10 +13,8 @@ import {
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ChartPanel } from '../../src/crypto/ChartPanel';
-import CurrencyIcon from '../../src/components/CurrencyIcon';
 import { colors } from '../../src/theme/colors';
 import { spacing } from '../../src/theme/spacing';
-import { FLOATING_TAB_BAR_SPACE } from '../../src/theme/layout';
 import { useAppDispatch, useAppSelector } from '../../src/hooks/useRedux';
 import { fetchCrypto } from '../../src/store/slices/cryptoSlice';
 import { fetchKlines } from '../../src/services/cryptoService';
@@ -60,7 +58,7 @@ function CoinRow({
         activeOpacity={0.7}
       >
         <Text style={styles.coinRank}>{index + 1}</Text>
-        <CurrencyIcon symbol={item.symbol} size={36} />
+        <Text style={styles.coinIconPlain}>{item.icon}</Text>
         <View style={styles.coinInfo}>
           <Text style={styles.coinName}>{item.name}</Text>
           <Text style={styles.coinSymbol}>{item.symbol}</Text>
@@ -85,7 +83,7 @@ function CoinRow({
 
 export default function CryptoScreen(): React.JSX.Element {
   const { width } = useWindowDimensions();
-
+  const insets = useSafeAreaInsets();
   const dispatch = useAppDispatch();
   const { t } = useI18n();
   const { list: cryptos, loading, fromCache } = useAppSelector((s) => s.crypto);
@@ -218,7 +216,7 @@ export default function CryptoScreen(): React.JSX.Element {
             onPress={() => setSelectedIndex(index)}
           />
         )}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={[styles.listContent, { paddingTop: insets.top + 70 }]}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -235,7 +233,7 @@ export default function CryptoScreen(): React.JSX.Element {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.background },
-  listContent: { padding: spacing.md, paddingBottom: FLOATING_TAB_BAR_SPACE },
+  listContent: { padding: spacing.md, paddingBottom: spacing.xl },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: spacing.md },
   headerIcon: {
     width: 40, height: 40, borderRadius: 10,
@@ -248,7 +246,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.warningLight, padding: spacing.sm, borderRadius: 8, marginBottom: 12,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
   },
-  offlineText: { color: colors.warning, fontSize: 13, fontWeight: '500' },
+  offlineText: { color: colors.warning, fontSize: 12, fontWeight: '500' },
 
   chartCard: {
     backgroundColor: colors.surface, borderRadius: 20,
@@ -259,12 +257,12 @@ const styles = StyleSheet.create({
   chartCoinInfo: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   chartCoinIconPlain: {
     fontSize: 26,
-    color: colors.text,
+    color: '#fff',
     width: 32,
     textAlign: 'center',
   },
   chartCoinName: { fontSize: 15, fontWeight: '700', color: colors.text },
-  chartCoinSymbol: { fontSize: 13, color: colors.textMuted },
+  chartCoinSymbol: { fontSize: 12, color: colors.textMuted },
   chartPriceRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 },
   chartPrice: { fontSize: 26, fontWeight: '800', color: colors.text, letterSpacing: -0.5 },
   changeBadge: {
@@ -279,10 +277,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceLight, borderWidth: 1, borderColor: colors.border,
   },
   timeBtnActive: {
-    backgroundColor: colors.primary, borderColor: colors.primary,
+    backgroundColor: colors.success, borderColor: colors.success,
   },
-  timeBtnText: { fontSize: 13, fontWeight: '600', color: colors.textMuted },
-  timeBtnTextActive: { color: '#FFFFFF', fontWeight: '700' },
+  timeBtnText: { fontSize: 12, fontWeight: '600', color: colors.textMuted },
+  timeBtnTextActive: { color: '#000', fontWeight: '700' },
 
   chartContainer: { minHeight: 200, justifyContent: 'center', alignItems: 'center' },
   chartLoading: { height: 200, justifyContent: 'center', alignItems: 'center' },
@@ -293,7 +291,7 @@ const styles = StyleSheet.create({
     marginBottom: 8, paddingHorizontal: 4,
   },
   listTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
-  listCount: { fontSize: 13, color: colors.textMuted },
+  listCount: { fontSize: 12, color: colors.textMuted },
 
   coinRow: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
@@ -304,18 +302,18 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceActive,
     borderLeftColor: colors.primary,
   },
-  coinRank: { width: 20, fontSize: 13, color: colors.textMuted, fontWeight: '500', textAlign: 'center' },
+  coinRank: { width: 20, fontSize: 12, color: colors.textMuted, fontWeight: '500', textAlign: 'center' },
   coinIconPlain: {
     fontSize: 20,
-    color: colors.text,
+    color: '#fff',
     width: 28,
     textAlign: 'center',
   },
   coinInfo: { flex: 1 },
   coinName: { fontSize: 14, fontWeight: '600', color: colors.text },
-  coinSymbol: { fontSize: 12, color: colors.textMuted, marginTop: 1 },
+  coinSymbol: { fontSize: 11, color: colors.textMuted, marginTop: 1 },
   coinPriceCol: { alignItems: 'flex-end' },
   coinPrice: { fontSize: 14, fontWeight: '700', color: colors.text },
   changeRow: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 2 },
-  changeText: { fontSize: 12, fontWeight: '600' },
+  changeText: { fontSize: 11, fontWeight: '600' },
 });

@@ -1,4 +1,3 @@
-import CurrencyIcon from './CurrencyIcon';
 import React, { useEffect, useState } from 'react';
 import {
   Box,
@@ -174,7 +173,7 @@ const Home: React.FC = () => {
                 >
                   {ALL_CURRENCIES.map((currency) => (
                     <MenuItem key={currency.symbol} value={currency.symbol}>
-                      <CurrencyIcon symbol={currency.symbol} size={22} /> {currency.name} ({currency.symbol})
+                      {currency.icon} {currency.name} ({currency.symbol})
                     </MenuItem>
                   ))}
                 </Select>
@@ -231,7 +230,7 @@ const Home: React.FC = () => {
                 >
                   {ALL_CURRENCIES.map((currency) => (
                     <MenuItem key={currency.symbol} value={currency.symbol}>
-                      <CurrencyIcon symbol={currency.symbol} size={22} /> {currency.name} ({currency.symbol})
+                      {currency.icon} {currency.name} ({currency.symbol})
                     </MenuItem>
                   ))}
                 </Select>

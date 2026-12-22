@@ -1,4 +1,3 @@
-import CurrencyIcon from '../components/CurrencyIcon';
 import React from 'react';
 import {
   Box,
@@ -91,7 +90,7 @@ const FavoriteCoins: React.FC<FavoriteCoinsProps> = ({
               )}
               <CardContent sx={{ p: '0 !important' }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1.5 }}>
-                  <CurrencyIcon symbol={crypto.symbol} size={34} />
+                  <Typography sx={{ fontSize: '1.5rem' }}>{crypto.icon}</Typography>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                     {isPositive ? (
                       <TrendingUpIcon sx={{ fontSize: 16, color: '#00e676' }} />
@@ -137,7 +136,7 @@ const FavoriteCoins: React.FC<FavoriteCoinsProps> = ({
             >
               <MenuItem value="" disabled>Select Coin</MenuItem>
               {availableToAdd.map((crypto) => (
-                <MenuItem key={crypto.symbol} value={crypto.symbol}><CurrencyIcon symbol={crypto.symbol} size={22} /> {crypto.name}</MenuItem>
+                <MenuItem key={crypto.symbol} value={crypto.symbol}>{crypto.icon} {crypto.name}</MenuItem>
               ))}
             </Select>
           </Card>

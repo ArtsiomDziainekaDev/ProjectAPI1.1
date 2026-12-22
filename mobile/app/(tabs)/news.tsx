@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ActivityIndicator,
   FlatList,
@@ -15,7 +15,6 @@ import { fetchNews, triggerNewsRefresh } from '../../src/api/news';
 import type { NewsItem } from '../../src/types';
 import { colors } from '../../src/theme/colors';
 import { spacing } from '../../src/theme/spacing';
-import { FLOATING_TAB_BAR_SPACE } from '../../src/theme/layout';
 import { Language, TranslationKey, useI18n } from '../../src/i18n';
 
 const TAG_COLORS: Record<string, { bg: string; text: string }> = {
@@ -23,7 +22,7 @@ const TAG_COLORS: Record<string, { bg: string; text: string }> = {
   BTC: { bg: colors.tagBtc, text: '#000' },
   ETH: { bg: colors.tagEth, text: '#fff' },
   DeFi: { bg: colors.tagDefi, text: '#fff' },
-  NFT: { bg: '#882C9D', text: '#fff' },
+  NFT: { bg: '#e040fb', text: '#fff' },
   Regulation: { bg: colors.tagRegulation, text: '#fff' },
   Crypto: { bg: colors.tagCrypto, text: '#fff' },
 };
@@ -109,7 +108,7 @@ function NewsCard({ item, onOpen, featured }: { item: NewsItem; onOpen: (url: st
 }
 
 export default function NewsScreen(): React.JSX.Element {
-
+  const insets = useSafeAreaInsets();
   const { t } = useI18n();
   const [news, setNews] = useState<NewsItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -168,11 +167,11 @@ export default function NewsScreen(): React.JSX.Element {
   const contentContainerStyle = useMemo(
     () => ({
       padding: spacing.md,
-      paddingBottom: FLOATING_TAB_BAR_SPACE,
-      paddingTop: spacing.md,
+      paddingBottom: spacing.xl,
+      paddingTop: insets.top + 70,
       flexGrow: news.length === 0 ? 1 : undefined,
     }),
-    [news.length]
+    [news.length, insets.top]
   );
 
   if (loading) {
@@ -262,8 +261,8 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: colors.border,
   },
   cardFeatured: {
-    borderColor: colors.borderActive,
-    backgroundColor: colors.surfaceActive,
+    borderColor: 'rgba(233, 30, 140, 0.15)',
+    backgroundColor: 'rgba(233, 30, 140, 0.06)',
   },
   cardHeader: {
     flexDirection: 'row', alignItems: 'center',
@@ -273,16 +272,16 @@ const styles = StyleSheet.create({
   tag: {
     borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4,
   },
-  tagText: { fontSize: 12, fontWeight: '700' },
+  tagText: { fontSize: 11, fontWeight: '700' },
   timeRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  timeText: { color: colors.textMuted, fontSize: 12 },
+  timeText: { color: colors.textMuted, fontSize: 11 },
   title: { color: colors.text, fontSize: 17, fontWeight: '800', lineHeight: 22, marginBottom: 6 },
   summary: { color: colors.textSecondary, fontSize: 13, lineHeight: 20, marginBottom: 12 },
   cardFooter: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 10,
   },
-  source: { fontSize: 12, color: colors.textMuted },
+  source: { fontSize: 11, color: colors.textMuted },
   readMoreRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   readMore: { color: colors.primary, fontWeight: '700', fontSize: 13 },
 

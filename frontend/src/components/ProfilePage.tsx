@@ -1,4 +1,3 @@
-import CurrencyIcon from './CurrencyIcon';
 import React, { useEffect, useState } from 'react';
 import {
   Box,
@@ -8,6 +7,7 @@ import {
   Chip,
   Tabs,
   Tab,
+  CircularProgress,
   Avatar,
   Alert,
 } from '@mui/material';
@@ -246,7 +246,7 @@ const ProfilePage: React.FC = () => {
                     }}
                   >
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                      <CurrencyIcon symbol={holding.symbol} size={30} />
+                      <Typography sx={{ fontSize: '1.3rem' }}>{holding.icon}</Typography>
                       <Box>
                         <Typography sx={{ fontWeight: 600, fontSize: '0.92rem' }}>
                           {holding.symbol}

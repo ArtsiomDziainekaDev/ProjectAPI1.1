@@ -2,7 +2,6 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Link, Stack } from 'expo-router';
 import { useI18n } from '../src/i18n';
-import { colors } from '../src/theme/colors';
 
 export default function NotFoundScreen(): React.JSX.Element {
   const { t } = useI18n();
@@ -29,21 +28,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
-    backgroundColor: colors.background,
+    backgroundColor: '#0f172a',
   },
   title: {
     fontSize: 48,
     fontWeight: '700',
-    color: colors.text,
+    color: '#f8fafc',
     marginBottom: 8,
   },
   message: {
     fontSize: 16,
-    color: colors.textSecondary,
+    color: '#94a3b8',
     marginBottom: 24,
   },
   button: {
-    backgroundColor: colors.primary,
+    backgroundColor: '#6366f1',
     paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: 8,

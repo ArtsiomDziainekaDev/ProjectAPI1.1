@@ -1,7 +1,6 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { I18nContext } from '../i18n';
-import { colors } from '../theme/colors';
 
 interface Props {
   children: ReactNode;
@@ -56,22 +55,22 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
-    backgroundColor: colors.background,
+    backgroundColor: '#0f172a',
   },
   title: {
     fontSize: 20,
     fontWeight: '600',
-    color: colors.text,
+    color: '#f8fafc',
     marginBottom: 8,
   },
   message: {
     fontSize: 14,
-    color: colors.textSecondary,
+    color: '#94a3b8',
     textAlign: 'center',
     marginBottom: 24,
   },
   button: {
-    backgroundColor: colors.primary,
+    backgroundColor: '#6366f1',
     paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: 8,

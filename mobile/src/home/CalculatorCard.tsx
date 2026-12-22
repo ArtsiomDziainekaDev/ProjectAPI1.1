@@ -12,7 +12,6 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { colors } from '../theme/colors';
 import { spacing } from '../theme/spacing';
 import type { TranslationKey } from '../i18n';
-import CurrencyIcon from '../components/CurrencyIcon';
 
 export interface CalculatorCurrency {
   symbol: string;
@@ -73,7 +72,6 @@ export function CalculatorCard({
         <ActivityIndicator size="large" color={colors.primary} style={{ paddingVertical: 40 }} />
       ) : (
         <>
-          <View style={styles.currencyPanel}>
           <Text style={styles.label}>{t('home.from')}</Text>
           <CurrencyPicker
             currencies={currencies}
@@ -92,7 +90,6 @@ export function CalculatorCard({
             placeholder="0.00"
           />
           {!amountValid && <Text style={styles.errorText}>{t('home.positiveNumber')}</Text>}
-          </View>
 
           <View style={styles.swapRow}>
             <TouchableOpacity style={styles.swapButton} onPress={onSwap} activeOpacity={0.8}>
@@ -100,7 +97,6 @@ export function CalculatorCard({
             </TouchableOpacity>
           </View>
 
-          <View style={styles.currencyPanel}>
           <Text style={styles.label}>{t('home.to')}</Text>
           <CurrencyPicker
             currencies={currencies}
@@ -112,7 +108,6 @@ export function CalculatorCard({
           />
           <View style={styles.resultInput}>
             <Text style={styles.resultText}>{converted}</Text>
-          </View>
           </View>
 
           <View style={styles.rateRow}>
@@ -127,10 +122,10 @@ export function CalculatorCard({
             activeOpacity={0.8}
           >
             {ordering ? (
-              <ActivityIndicator color="#FFFFFF" size="small" />
+              <ActivityIndicator color="#000" size="small" />
             ) : (
               <>
-                <MaterialCommunityIcons name="cart" size={20} color="#FFFFFF" style={{ marginRight: 8 }} />
+                <MaterialCommunityIcons name="cart" size={20} color="#000" style={{ marginRight: 8 }} />
                 <Text style={styles.placeOrderText}>{t('home.placeOrder')}</Text>
               </>
             )}
@@ -159,8 +154,8 @@ function CurrencyPicker({
   return (
     <>
       <TouchableOpacity style={styles.selector} onPress={onToggle} activeOpacity={0.8}>
-        <CurrencyIcon symbol={selected} size={26} />
-        <Text style={styles.selectorText}>{info?.name ?? selected}{info?.name ? ` (${selected})` : ''}</Text>
+        <Text style={styles.selectorIcon}>{info?.icon}</Text>
+        <Text style={styles.selectorText}>{info?.name} ({selected})</Text>
         <MaterialCommunityIcons name="chevron-down" size={20} color={colors.textMuted} />
       </TouchableOpacity>
       {open && (
@@ -171,8 +166,7 @@ function CurrencyPicker({
               style={[styles.pickerItem, currency.symbol === selected && styles.pickerItemActive]}
               onPress={() => onSelect(currency.symbol)}
             >
-              <CurrencyIcon symbol={currency.symbol} size={26} />
-              <Text style={styles.pickerItemText}>{currency.name} ({currency.symbol})</Text>
+              <Text style={styles.pickerItemText}>{currency.icon} {currency.name} ({currency.symbol})</Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -185,29 +179,25 @@ const styles = StyleSheet.create({
   calcCard: {
     backgroundColor: colors.surface,
     borderRadius: 20,
-    padding: spacing.md,
+    padding: spacing.lg,
     borderWidth: 1,
     borderColor: colors.border,
     marginBottom: spacing.md,
-  },
-  currencyPanel: {
-    backgroundColor: colors.surfaceLight,
-    borderRadius: 16,
-    padding: 14,
-    gap: 4,
   },
   label: { fontSize: 13, color: colors.textSecondary, fontWeight: '500', marginBottom: 8 },
   selector: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: colors.surface,
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
+    backgroundColor: colors.surfaceLight,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
     marginBottom: 8,
   },
-  selectorIcon: { fontSize: 20, color: colors.text },
+  selectorIcon: { fontSize: 20, color: '#fff' },
   selectorText: { flex: 1, color: colors.text, fontSize: 15, fontWeight: '600' },
   pickerList: {
     backgroundColor: colors.surfaceLight,
@@ -217,22 +207,24 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     overflow: 'hidden',
   },
-  pickerItem: { paddingHorizontal: 14, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  pickerItem: { paddingHorizontal: 14, paddingVertical: 12 },
   pickerItemActive: { backgroundColor: colors.surfaceActive },
   pickerItemText: { color: colors.text, fontSize: 14 },
   amountInput: {
-    backgroundColor: colors.surface,
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    backgroundColor: colors.surfaceLight,
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
     color: colors.text,
-    fontSize: 24,
-    fontWeight: '700',
+    fontSize: 20,
+    fontWeight: '600',
     marginBottom: 4,
   },
   amountInputInvalid: { borderColor: colors.error },
-  errorText: { color: colors.error, fontSize: 13, marginBottom: 4 },
-  swapRow: { alignItems: 'center', marginVertical: 8 },
+  errorText: { color: colors.error, fontSize: 12, marginBottom: 4 },
+  swapRow: { alignItems: 'center', marginVertical: 12 },
   swapButton: {
     width: 44,
     height: 44,
@@ -246,12 +238,15 @@ const styles = StyleSheet.create({
     }),
   },
   resultInput: {
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderWidth: 1,
+    borderColor: colors.borderActive,
     backgroundColor: colors.surfaceActive,
+    marginBottom: 16,
   },
-  resultText: { color: colors.primaryDark, fontSize: 24, fontWeight: '700' },
+  resultText: { color: colors.text, fontSize: 20, fontWeight: '600' },
   rateRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -259,18 +254,17 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: colors.border,
     paddingTop: 12,
-    marginTop: 14,
     marginBottom: 16,
   },
   rateLabel: { fontSize: 13, color: colors.textMuted },
   rateValue: { fontSize: 13, color: colors.textSecondary, fontWeight: '600' },
   placeOrderBtn: {
-    backgroundColor: colors.primary,
+    backgroundColor: '#00e676',
     borderRadius: 14,
     paddingVertical: 16,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  placeOrderText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
+  placeOrderText: { color: '#000', fontSize: 16, fontWeight: '700' },
 });

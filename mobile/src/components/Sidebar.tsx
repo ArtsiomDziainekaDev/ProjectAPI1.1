@@ -1,5 +1,4 @@
 import React, { useCallback } from 'react';
-import { colors } from '../theme/colors';
 import {
   View,
   StyleSheet,
@@ -21,14 +20,6 @@ import { SidebarContent } from './sidebar/SidebarContent';
 import { SIDEBAR_WIDTH } from './sidebar/nav';
 
 export { SIDEBAR_WIDTH };
-
-const absoluteFill = {
-  position: 'absolute' as const,
-  top: 0,
-  right: 0,
-  bottom: 0,
-  left: 0,
-};
 
 interface SidebarProps {
   isOpen: boolean;
@@ -89,7 +80,7 @@ export default function Sidebar({ isOpen, onClose, isDesktop }: SidebarProps): R
     return (
       <View style={styles.desktopSidebar}>
         {Platform.OS === 'ios' ? (
-          <BlurView intensity={20} tint="light" style={absoluteFill} />
+          <BlurView intensity={20} tint="dark" style={StyleSheet.absoluteFillObject} />
         ) : (
           <View style={styles.fallbackBackground} />
         )}
@@ -103,12 +94,12 @@ export default function Sidebar({ isOpen, onClose, isDesktop }: SidebarProps): R
   }
 
   return (
-    <View style={[absoluteFill, { zIndex: 100 }]} pointerEvents="box-none">
+    <View style={StyleSheet.absoluteFillObject} pointerEvents="box-none">
       <Animated.View
         style={[styles.overlay, { opacity: overlayAnim }]}
         pointerEvents={isOpen ? 'auto' : 'none'}
       >
-        <TouchableOpacity style={absoluteFill} onPress={onClose} activeOpacity={1} />
+        <TouchableOpacity style={StyleSheet.absoluteFillObject} onPress={onClose} activeOpacity={1} />
       </Animated.View>
 
       <Animated.View
@@ -116,7 +107,7 @@ export default function Sidebar({ isOpen, onClose, isDesktop }: SidebarProps): R
         {...panResponder.panHandlers}
       >
         {Platform.OS === 'ios' ? (
-          <BlurView intensity={30} tint="light" style={absoluteFill} />
+          <BlurView intensity={30} tint="dark" style={StyleSheet.absoluteFillObject} />
         ) : (
           <View style={styles.fallbackBackground} />
         )}
@@ -128,32 +119,30 @@ export default function Sidebar({ isOpen, onClose, isDesktop }: SidebarProps): R
 
 const styles = StyleSheet.create({
   overlay: {
-    ...absoluteFill,
-    backgroundColor: 'rgba(23,28,40,0.35)',
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0,0,0,0.6)',
     zIndex: 99,
   },
   desktopSidebar: {
     width: SIDEBAR_WIDTH,
     height: '100%',
-    backgroundColor: colors.surface,
     borderRightWidth: 1,
-    borderRightColor: colors.border,
+    borderRightColor: 'rgba(255, 255, 255, 0.06)',
     overflow: 'hidden',
   },
   mobileSidebar: {
     position: 'absolute',
-    backgroundColor: colors.surface,
     top: 0,
     left: 0,
     bottom: 0,
     width: SIDEBAR_WIDTH,
     zIndex: 100,
     borderRightWidth: 1,
-    borderRightColor: colors.border,
+    borderRightColor: 'rgba(255, 255, 255, 0.06)',
     overflow: 'hidden',
   },
   fallbackBackground: {
-    ...absoluteFill,
-    backgroundColor: colors.surface,
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(26, 5, 51, 0.95)',
   },
 });

@@ -3,7 +3,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import type { OrderDTO } from '../types';
 import type { Language, TranslationKey } from '../i18n';
-import CurrencyIcon from '../components/CurrencyIcon';
+import { getCryptoMeta } from '../services/cryptoService';
 import { orderStatusLabel, orderStatusStyle } from '../orders/orderStatus';
 import { colors } from '../theme/colors';
 import { spacing } from '../theme/spacing';
@@ -58,7 +58,7 @@ export function PortfolioPanel({
           {holdings.map((holding, index) => (
             <View key={holding.symbol} style={[styles.row, index < holdings.length - 1 && styles.borderBottom]}>
               <View style={styles.info}>
-                <CurrencyIcon symbol={holding.symbol} size={32} style={{ marginRight: 8 }} />
+                <Text style={styles.icon}>{holding.icon}</Text>
                 <View style={styles.details}>
                   <Text style={styles.symbol}>{holding.symbol}</Text>
                   <Text style={styles.amount}>
@@ -80,6 +80,7 @@ export function PortfolioPanel({
       ) : (
         <View style={styles.card}>
           {recentOrders.map((order, index) => {
+            const meta = getCryptoMeta(order.currencyCode);
             const statusInfo = orderStatusStyle(order.status);
             const date = order.createdAt
               ? new Date(order.createdAt).toLocaleDateString(LOCALE_BY_LANGUAGE[language], {
@@ -92,7 +93,7 @@ export function PortfolioPanel({
             return (
               <View key={order.id} style={[styles.row, index < recentOrders.length - 1 && styles.borderBottom]}>
                 <View style={styles.info}>
-                  <CurrencyIcon symbol={order.currencyCode} size={32} style={{ marginRight: 8 }} />
+                  <Text style={styles.icon}>{meta.icon}</Text>
                   <View style={styles.details}>
                     <Text style={styles.symbol}>{t('common.order')} {order.currencyCode}</Text>
                     <Text style={styles.amount}>{date}</Text>
@@ -151,16 +152,16 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 12,
   },
-  borderBottom: { borderBottomWidth: 1, borderBottomColor: colors.border },
+  borderBottom: { borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)' },
   info: { flexDirection: 'row', alignItems: 'center', flex: 1 },
-  icon: { fontSize: 22, color: colors.text, width: 32, textAlign: 'center', marginRight: 8 },
+  icon: { fontSize: 22, color: '#fff', width: 32, textAlign: 'center', marginRight: 8 },
   details: { flex: 1 },
-  symbol: { fontSize: 15, fontWeight: '700', color: colors.text },
-  amount: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
-  value: { fontSize: 15, fontWeight: '700', color: colors.text },
+  symbol: { fontSize: 15, fontWeight: '700', color: '#fff' },
+  amount: { fontSize: 12, color: 'rgba(255,255,255,0.4)', marginTop: 2 },
+  value: { fontSize: 15, fontWeight: '700', color: '#fff' },
   trailing: { alignItems: 'flex-end' },
   loadingContainer: { padding: spacing.xl, alignItems: 'center' },
   emptyWrap: { alignItems: 'center', paddingTop: spacing.xl },
   emptyText: { color: colors.textSecondary, marginTop: spacing.md, fontSize: 16 },
-  emptySubtext: { color: colors.textMuted, fontSize: 13, marginTop: 4, textAlign: 'center', paddingHorizontal: spacing.md },
+  emptySubtext: { color: colors.textMuted, fontSize: 12, marginTop: 4, textAlign: 'center', paddingHorizontal: spacing.md },
 });

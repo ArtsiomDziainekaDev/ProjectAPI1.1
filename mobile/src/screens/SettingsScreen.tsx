@@ -8,14 +8,13 @@ import {
   Switch,
 } from 'react-native';
 import { router, type Href } from 'expo-router';
-
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import FadeInScreen from '../components/FadeInScreen';
 import { PickerModal, type PickerOption } from '../components/PickerModal';
 import haptics from '../utils/haptics';
 import { colors } from '../theme/colors';
 import { spacing } from '../theme/spacing';
-import { FLOATING_TAB_BAR_SPACE } from '../theme/layout';
 import { useAppDispatch, useAppSelector } from '../hooks/useRedux';
 import { logout } from '../store/slices/authSlice';
 import {
@@ -75,8 +74,8 @@ function SettingsToggleRow({
           void haptics.lightTap();
           onToggle(v);
         }}
-        trackColor={{ false: colors.surfaceLight, true: colors.borderActive }}
-        thumbColor={value ? colors.primary : colors.textMuted}
+        trackColor={{ false: 'rgba(255,255,255,0.1)', true: 'rgba(233,30,140,0.4)' }}
+        thumbColor={value ? colors.primary : 'rgba(255,255,255,0.5)'}
       />
     </View>
   );
@@ -95,7 +94,7 @@ function languageLabel(code: AppLanguage): string {
 }
 
 export default function SettingsScreen(): React.JSX.Element {
-
+  const insets = useSafeAreaInsets();
   const dispatch = useAppDispatch();
   const { language, setLanguage, t } = useI18n();
   const { settings, loaded } = useAppSelector((s) => s.profile);
@@ -152,7 +151,7 @@ export default function SettingsScreen(): React.JSX.Element {
     <FadeInScreen>
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={styles.container}
+        contentContainerStyle={[styles.container, { paddingTop: insets.top + 16 }]}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
@@ -164,7 +163,7 @@ export default function SettingsScreen(): React.JSX.Element {
             }}
             activeOpacity={0.7}
           >
-            <MaterialCommunityIcons name="arrow-left" size={24} color={colors.text} />
+            <MaterialCommunityIcons name="arrow-left" size={24} color="#fff" />
           </TouchableOpacity>
           <View>
             <Text style={styles.headerTitle}>{t('settings.title')}</Text>
@@ -235,7 +234,7 @@ export default function SettingsScreen(): React.JSX.Element {
 
 const styles = StyleSheet.create({
   scroll: { flex: 1, backgroundColor: colors.background },
-  container: { padding: spacing.md, paddingBottom: FLOATING_TAB_BAR_SPACE },
+  container: { padding: spacing.md, paddingBottom: 60 },
 
   header: {
     flexDirection: 'row',
@@ -247,7 +246,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 12,
-    backgroundColor: colors.surfaceLight,
+    backgroundColor: 'rgba(255,255,255,0.1)',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -255,7 +254,7 @@ const styles = StyleSheet.create({
   headerSubtitle: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
 
   sectionLabel: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '700',
     color: colors.textMuted,
     letterSpacing: 1.2,
@@ -283,13 +282,13 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: colors.surfaceActive,
+    backgroundColor: 'rgba(233,30,140,0.1)',
     justifyContent: 'center',
     alignItems: 'center',
   },
   settingsRowInfo: { flex: 1 },
   settingsRowLabel: { fontSize: 15, fontWeight: '600', color: colors.text },
-  settingsRowSubtitle: { fontSize: 13, color: colors.textMuted, marginTop: 2 },
+  settingsRowSubtitle: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
   rowDivider: {
     height: 1,
     backgroundColor: colors.border,
@@ -316,7 +315,7 @@ const styles = StyleSheet.create({
   versionText: {
     textAlign: 'center',
     color: colors.textMuted,
-    fontSize: 13,
+    fontSize: 12,
     marginTop: spacing.lg,
   },
 });

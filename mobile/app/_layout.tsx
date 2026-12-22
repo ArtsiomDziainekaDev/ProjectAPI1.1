@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Stack } from 'expo-router';
-import { ThemeProvider, DefaultTheme } from '@react-navigation/native';
+import { ThemeProvider, DarkTheme } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import { Provider } from 'react-redux';
 import { store } from '../src/store';
@@ -9,7 +9,7 @@ import { setOnUnauthorized } from '../src/api/client';
 import { ErrorBoundary } from '../src/components/ErrorBoundary';
 import { useAppDispatch } from '../src/hooks/useRedux';
 import { PaperProvider } from 'react-native-paper';
-import { View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { colors } from '../src/theme/colors';
 import { I18nProvider } from '../src/i18n';
 
@@ -20,7 +20,7 @@ function RootLayoutNav(): React.JSX.Element {
   }, [dispatch]);
 
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }}>
       <Stack.Screen name="index" />
       <Stack.Screen name="(auth)" />
       <Stack.Screen name="(tabs)" />
@@ -37,11 +37,11 @@ export default function RootLayout(): React.JSX.Element {
   return (
     <I18nProvider>
       <ErrorBoundary>
-        <StatusBar style="dark" />
+        <StatusBar style="light" />
         <Provider store={store}>
           <PaperProvider
             theme={{
-              dark: false,
+              dark: true,
               colors: {
                 primary: colors.primary,
                 background: colors.background,
@@ -50,18 +50,15 @@ export default function RootLayout(): React.JSX.Element {
               },
             }}
           >
-            <ThemeProvider value={{ ...DefaultTheme, colors: {
-              ...DefaultTheme.colors,
-              primary: colors.primary,
-              background: colors.background,
-              card: colors.surface,
-              text: colors.text,
-              border: colors.border,
-              notification: colors.error,
-            } }}>
-              <View style={{ flex: 1, backgroundColor: colors.background }}>
+            <ThemeProvider value={{ ...DarkTheme, colors: { ...DarkTheme.colors, background: 'transparent' } }}>
+              <LinearGradient
+                colors={['#4a148c', '#1a0533', '#880e4f']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={{ flex: 1 }}
+              >
                 <RootLayoutNav />
-              </View>
+              </LinearGradient>
             </ThemeProvider>
           </PaperProvider>
         </Provider>

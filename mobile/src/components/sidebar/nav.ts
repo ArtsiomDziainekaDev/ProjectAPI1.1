@@ -30,10 +30,7 @@ export const ADMIN_NAV_ITEM: NavItem = {
 
 export function isSidebarRouteActive(path: Href, pathname: string, segments: string[]): boolean {
   const target = typeof path === 'string' ? path : (path as { pathname?: string }).pathname ?? '';
-  const parts = (value: string) => value.split(/[/?#]/).filter(
-    (part) => part.length > 0 && !/^\(.+\)$/.test(part) && part !== 'index'
-  );
-  const routeName = parts(target).join('/');
+  const routeName = target.replace(/^\//, '');
 
   if (routeName === 'settings') {
     return segments.includes('settings') || segments.includes('edit-profile');
@@ -44,12 +41,9 @@ export function isSidebarRouteActive(path: Href, pathname: string, segments: str
   if (routeName === 'profile') {
     return segments.includes('profile');
   }
-  if (!routeName) {
-    return parts(pathname).length === 0 && parts(segments.join('/')).length === 0;
+  if (target === '/' || target === '/(tabs)' || routeName === '(tabs)') {
+    return segments.length === 1 && segments[0] === '(tabs)';
   }
 
-  const currentPath = parts(pathname).join('/');
-  const currentSegments = parts(segments.join('/')).join('/');
-  return currentPath === routeName || currentSegments === routeName ||
-    currentPath.endsWith(`/${routeName}`) || currentSegments.endsWith(`/${routeName}`);
+  return segments.includes(routeName) || pathname === target || pathname.endsWith(`/${routeName}`);
 }

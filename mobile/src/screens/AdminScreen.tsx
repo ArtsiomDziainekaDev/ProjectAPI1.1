@@ -17,7 +17,6 @@ import FadeInScreen from '../components/FadeInScreen';
 import haptics from '../utils/haptics';
 import { colors } from '../theme/colors';
 import { spacing } from '../theme/spacing';
-import { FLOATING_TAB_BAR_SPACE } from '../theme/layout';
 import type { OrderStatus } from '../types';
 import { useI18n } from '../i18n';
 import { AdminOrderCard, type AdminOrder } from '../admin/AdminOrderCard';
@@ -112,7 +111,7 @@ export default function AdminScreen(): React.JSX.Element | null {
             }}
             style={styles.backBtn}
           >
-            <MaterialCommunityIcons name="arrow-left" size={24} color={colors.text} />
+            <MaterialCommunityIcons name="arrow-left" size={24} color="#fff" />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>{t('admin.title')}</Text>
         </View>
@@ -145,7 +144,7 @@ export default function AdminScreen(): React.JSX.Element | null {
               />
             )}
             keyExtractor={(item) => String(item.id)}
-            contentContainerStyle={[styles.list, { paddingBottom: FLOATING_TAB_BAR_SPACE }]}
+            contentContainerStyle={[styles.list, { paddingBottom: 40 }]}
             refreshControl={
               <RefreshControl
                 refreshing={refreshing}
@@ -177,13 +176,13 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surface,
-    paddingTop: 12,
+    backgroundColor: colors.primary,
+    paddingTop: 48,
     paddingBottom: 14,
     paddingHorizontal: spacing.md,
   },
   backBtn: { marginRight: spacing.sm, padding: 4 },
-  headerTitle: { fontSize: 18, fontWeight: '700', color: colors.text },
+  headerTitle: { fontSize: 18, fontWeight: '700', color: '#fff' },
   errorBanner: {
     backgroundColor: colors.warningLight,
     padding: spacing.sm,
