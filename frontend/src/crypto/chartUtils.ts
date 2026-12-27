@@ -19,15 +19,15 @@ export const CRYPTO_CONFIG: { symbol: string; name: string; icon: string; chartC
   { symbol: 'BNB', name: 'BNB', icon: '◆', chartColor: '#f3ba2f' },
   { symbol: 'SOL', name: 'Solana', icon: '◎', chartColor: '#00e5a0' },
   { symbol: 'XRP', name: 'Ripple', icon: '✕', chartColor: '#00aae4' },
-  { symbol: 'ADA', name: 'Cardano', icon: '₳', chartColor: '#0033ad' },
+  { symbol: 'ADA', name: 'Cardano', icon: '₳', chartColor: '#5b8def' },
   { symbol: 'DOGE', name: 'Dogecoin', icon: 'Ð', chartColor: '#c2a633' },
   { symbol: 'AVAX', name: 'Avalanche', icon: '▲', chartColor: '#e84142' },
   { symbol: 'DOT', name: 'Polkadot', icon: '●', chartColor: '#e6007a' },
   { symbol: 'MATIC', name: 'Polygon', icon: '⬡', chartColor: '#8247e5' },
   { symbol: 'LINK', name: 'Chainlink', icon: '⬢', chartColor: '#375bd2' },
   { symbol: 'UNI', name: 'Uniswap', icon: '🦄', chartColor: '#ff007a' },
-  { symbol: 'LTC', name: 'Litecoin', icon: 'Ł', chartColor: '#bfbbbb' },
-  { symbol: 'ATOM', name: 'Cosmos', icon: '⚛', chartColor: '#6f7390' },
+  { symbol: 'LTC', name: 'Litecoin', icon: 'Ł', chartColor: '#d0d5dc' },
+  { symbol: 'ATOM', name: 'Cosmos', icon: '⚛', chartColor: '#a8b0c4' },
   { symbol: 'FIL', name: 'Filecoin', icon: '⨎', chartColor: '#42c1ca' },
 ];
 
