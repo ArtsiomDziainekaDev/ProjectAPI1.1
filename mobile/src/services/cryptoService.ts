@@ -14,21 +14,21 @@ interface CryptoMeta {
 }
 
 const CRYPTO_META: Record<string, CryptoMeta> = {
-  BTC: { icon: '₿', chartColor: '#f7931a' },
-  ETH: { icon: 'Ξ', chartColor: '#627eea' },
-  BNB: { icon: '◆', chartColor: '#f3ba2f' },
-  SOL: { icon: '◎', chartColor: '#00e5a0' },
-  XRP: { icon: '✕', chartColor: '#00aae4' },
-  ADA: { icon: '₳', chartColor: '#0033ad' },
-  DOGE: { icon: 'Ð', chartColor: '#c2a633' },
-  AVAX: { icon: '▲', chartColor: '#e84142' },
-  DOT: { icon: '●', chartColor: '#e6007a' },
-  MATIC: { icon: '⬡', chartColor: '#8247e5' },
-  LINK: { icon: '⬢', chartColor: '#375bd2' },
-  UNI: { icon: '🦄', chartColor: '#ff007a' },
-  LTC: { icon: 'Ł', chartColor: '#bfbbbb' },
-  ATOM: { icon: '⚛', chartColor: '#6f7390' },
-  FIL: { icon: '⨎', chartColor: '#42c1ca' },
+  BTC: { icon: '₿', chartColor: '#D87900' },
+  ETH: { icon: 'Ξ', chartColor: '#5369CB' },
+  BNB: { icon: '◆', chartColor: '#946500' },
+  SOL: { icon: '◎', chartColor: '#08754F' },
+  XRP: { icon: '✕', chartColor: '#0B6E99' },
+  ADA: { icon: '₳', chartColor: '#1B4F9C' },
+  DOGE: { icon: 'Ð', chartColor: '#8A7018' },
+  AVAX: { icon: '▲', chartColor: '#C62828' },
+  DOT: { icon: '●', chartColor: '#C2185B' },
+  MATIC: { icon: '⬡', chartColor: '#6A3CBC' },
+  LINK: { icon: '⬢', chartColor: '#2F4FBF' },
+  UNI: { icon: '🦄', chartColor: '#C2186A' },
+  LTC: { icon: 'Ł', chartColor: '#5F6B76' },
+  ATOM: { icon: '⚛', chartColor: '#4E5570' },
+  FIL: { icon: '⨎', chartColor: '#1F7A82' },
 };
 
 const DEFAULT_META: CryptoMeta = { icon: '◇', chartColor: '#888888' };
