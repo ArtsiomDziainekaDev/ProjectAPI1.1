@@ -7,7 +7,7 @@ import { StatusBar } from 'expo-status-bar';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAppSelector } from '../../src/hooks/useRedux';
 import { colors } from '../../src/theme/colors';
-import Sidebar, { SIDEBAR_WIDTH } from '../../src/components/Sidebar';
+import Sidebar from '../../src/components/Sidebar';
 import { mainNavItems, accountNavItems, isSidebarRouteActive } from '../../src/components/sidebar/nav';
 import { useI18n } from '../../src/i18n';
 import GlassTabBar from '../../src/components/GlassTabBar';
