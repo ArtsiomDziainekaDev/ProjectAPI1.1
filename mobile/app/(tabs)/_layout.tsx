@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Platform, useWindowDimensions } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, useWindowDimensions } from 'react-native';
 import { BlurTargetView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Redirect, Stack, usePathname, useRouter, useSegments } from 'expo-router';
@@ -61,7 +61,7 @@ export default function MainLayout(): React.JSX.Element {
             </TouchableOpacity>
           </View>
         )}
-        {Platform.OS === 'android' && !isDesktop ? (
+        {!isDesktop ? (
           <BlurTargetView ref={blurTarget} style={styles.content}>{screens}</BlurTargetView>
         ) : <View style={styles.content}>{screens}</View>}
         {!isDesktop && (
