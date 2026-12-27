@@ -19,18 +19,13 @@ import type { RootState } from '../store';
 import axiosInstance from '../api/axios';
 import type { Order } from '../types';
 import ProfileOrderHistory from '../profile/ProfileOrderHistory';
-import { CRYPTO_CONFIG } from '../crypto/chartUtils';
 import { handleApiError } from '../utils/errorHandler';
 
 interface Holding {
   symbol: string;
   amount: number;
   value: number;
-  icon: string;
 }
-
-const getCryptoIcon = (symbol: string): string =>
-  CRYPTO_CONFIG.find((crypto) => crypto.symbol === symbol)?.icon ?? '◇';
 
 const buildHoldings = (orders: Order[]): Holding[] => {
   const holdings = new Map<string, Holding>();
@@ -40,7 +35,6 @@ const buildHoldings = (orders: Order[]): Holding[] => {
       symbol: order.currencyCode,
       amount: 0,
       value: 0,
-      icon: getCryptoIcon(order.currencyCode),
     };
     current.amount += order.amount;
     current.value += order.totalPrice ?? 0;
@@ -296,7 +290,7 @@ const ProfilePage: React.FC = () => {
                     }}
                   >
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                      <TrendingUpIcon sx={{ fontSize: 20, color: '#e91e8c' }} />
+                      <CurrencyIcon symbol={order.currencyCode} size={28} />
                       <Box>
                         <Typography sx={{ fontWeight: 600, fontSize: '0.92rem' }}>
                           Order {order.currencyCode}

@@ -13,6 +13,7 @@ import {
 } from '@mui/material';
 import type { Order } from '../types';
 import { orderStatusHex, orderStatusLabel } from '../orders/orderStatus';
+import CurrencyIcon from '../components/CurrencyIcon';
 
 interface ProfileOrderHistoryProps {
   orders: Order[];
@@ -61,7 +62,12 @@ const ProfileOrderHistory: React.FC<ProfileOrderHistoryProps> = ({ orders, loadi
                   <TableCell sx={{ fontWeight: 600, color: '#fff' }}>
                     #ORD-{order.id.toString().padStart(3, '0')}
                   </TableCell>
-                  <TableCell sx={{ fontWeight: 600 }}>{order.currencyCode}</TableCell>
+                  <TableCell sx={{ fontWeight: 600 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <CurrencyIcon symbol={order.currencyCode} size={24} />
+                      {order.currencyCode}
+                    </Box>
+                  </TableCell>
                   <TableCell align="right">{order.amount}</TableCell>
                   <TableCell align="right" sx={{ fontWeight: 700, color: '#fff' }}>
                     {(order.totalPrice || 0).toFixed(2)} PLN
