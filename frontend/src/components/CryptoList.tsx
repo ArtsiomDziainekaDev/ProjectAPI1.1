@@ -155,14 +155,7 @@ const CryptoList: React.FC = () => {
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 3, flexWrap: 'wrap', gap: 2 }}>
               <Box>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
-                  <Box sx={{
-                    width: 36, height: 36, borderRadius: '50%',
-                    background: `${activeCrypto.chartColor}25`,
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontSize: '1.1rem', border: `1px solid ${activeCrypto.chartColor}40`,
-                  }}>
-                    <CurrencyIcon symbol={activeCrypto.symbol} size={32} />
-                  </Box>
+                  <CurrencyIcon symbol={activeCrypto.symbol} size={36} />
                   <Box>
                     <Typography sx={{ fontWeight: 700, fontSize: '1.15rem' }}>{activeCrypto.name}</Typography>
                     <Typography sx={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.4)' }}>

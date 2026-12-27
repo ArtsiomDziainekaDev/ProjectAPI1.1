@@ -86,15 +86,7 @@ const CryptoTable: React.FC<CryptoTableProps> = ({
                 </TableCell>
                 <TableCell>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
-                    <Box sx={{
-                      width: 32, height: 32, borderRadius: '50%',
-                      background: `${crypto.chartColor}20`,
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      fontSize: '0.9rem', border: `1px solid ${crypto.chartColor}35`,
-                      flexShrink: 0,
-                    }}>
-                      <CurrencyIcon symbol={crypto.symbol} size={28} />
-                    </Box>
+                    <CurrencyIcon symbol={crypto.symbol} size={32} />
                     <Box>
                       <Typography sx={{ fontWeight: 600, fontSize: '0.88rem', lineHeight: 1.2 }}>{crypto.name}</Typography>
                       <Typography sx={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.35)' }}>{crypto.symbol}</Typography>
