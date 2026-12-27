@@ -1,7 +1,7 @@
 # Mobilny kantor walutowy z integracją API NBP
 
 Projekt z przedmiotu **Zagadnienia sieciowe w systemach mobilnych**.  
-Część 1 to projekt koncepcyjny. Ten plik opisuje system z dokumentacji oraz stan implementacji w repozytorium.
+Część 1 to projekt koncepcyjny. Ten plik opisuje system z dokumentacji oraz aktualny stan kodu w repozytorium.
 
 ## Informacje ogólne
 
@@ -147,19 +147,65 @@ Przy kupnie serwer pobiera ask, blokuje salda, sprawdza środki i zapisuje trans
 
 ## Stan implementacji
 
-Repozytorium zawiera działający stos React Native, Spring Boot i PostgreSQL oraz osobny frontend webowy. Ten kod realizuje wcześniejszą aplikację zamówień kryptowalut i walut. Nie jest jeszcze kantorem opisanym w dokumentacji części 1.
+Repozytorium zawiera działający stos: aplikację mobilną Expo, frontend webowy, Spring Boot i PostgreSQL. Obecny kod to aplikacja zamówień kryptowalut i walut fiat. Nie jest jeszcze kantorem opisanym w dokumentacji części 1.
+
+### Stos
+
+| Warstwa | Technologia |
+|---------|-------------|
+| Backend | Spring Boot 3.2, Java 21, Spring Security, JWT, JPA, Flyway |
+| Baza | PostgreSQL 16 |
+| Frontend web | React 18, TypeScript, MUI, Vite |
+| Aplikacja mobilna | Expo SDK 58, React Native 0.88, Expo Router, Redux Toolkit |
+| Uruchomienie | Docker Compose: PostgreSQL, backend, Nginx z frontendem |
 
 ### Zrobione
 
-- Rejestracja i logowanie e-mailem oraz hasłem.
-- Token JWT, role użytkownika i administratora, hasła przechowywane jako skrót.
-- Mobilne API z uwierzytelnianiem.
-- Tabela użytkowników w PostgreSQL.
-- Podgląd kursów kryptowalut i wybranych walut fiat z zewnętrznych API innych niż NBP.
-- Składanie zamówień i zmiana ich statusu.
-- Historia zamówień ze znacznikiem czasu.
-- Aplikacja mobilna z logowaniem, listą rynku, zamówieniami i profilem.
+- Rejestracja z nazwą użytkownika, e-mailem i hasłem. Serwer wymaga hasła o długości co najmniej 6 znaków.
+- Logowanie, sprawdzenie tokenu, JWT oraz role `USER` i `ADMIN`. Hasła są skrótem BCrypt.
+- Mobilne i webowe API z uwierzytelnianiem.
+- Tabele użytkowników, ról, zamówień i ulubionych kryptowalut w PostgreSQL, migracje Flyway.
+- Kursy 15 kryptowalut z Binance: BTC, ETH, BNB, ADA, SOL, DOT, LINK, LTC, XRP, DOGE, AVAX, MATIC, UNI, ATOM, FIL. Dostępne są też świece do wykresu.
+- Kursy USD, EUR i GBP względem PLN z CurrencyFreaks. Gdy zewnętrzne API nie odpowiada, serwer zwraca kurs zapasowy.
+- Składanie zamówień, historia zamówień ze znacznikiem czasu oraz zmiana statusu przez administratora.
+- Statusy zamówienia: `PENDING_PAYMENT`, `PENDING_CONFIRMATION`, `CONFIRMED`, `IN_PROGRESS`, `READY_FOR_PICKUP`, `COMPLETED`, `CANCELLED`.
+- Panel administratora: lista zamówień, zmiana statusu i oznaczenie odbioru.
+- Aktualności z NewsAPI oraz streszczenia z Gemini.
+- Aplikacja mobilna: logowanie, kalkulator, ulubione monety, rynek z wykresem, aktualności, profil, ustawienia, edycja profilu i panel administratora.
+- Jasny motyw mobilny, pływający pasek zakładek, ikony walut, języki EN / PL / RU.
+- Token JWT na urządzeniu w SecureStore; w przeglądarce zapasowo AsyncStorage. Cache listy rynku i zamówień w AsyncStorage.
+- Zdjęcie profilu z aparatu albo galerii przez `expo-image-picker`.
+- Frontend webowy: logowanie, kalkulator, rynek, aktualności, profil, koszyk, zamówienia i panel administratora.
+- Testy mobilne Jest: 9 zestawów, 47 testów.
 - Uruchomienie backendu, frontendu web i PostgreSQL przez Docker Compose.
+
+Portfel na klientach jest sumą zakończonych zamówień. Serwer nie przechowuje salda użytkownika.
+
+### Obecne API
+
+| Metoda | Ścieżka | Znaczenie |
+|--------|---------|-----------|
+| GET | `/api/health` | stan backendu |
+| POST | `/api/auth/signup` | rejestracja |
+| POST | `/api/auth/signin` | logowanie i JWT |
+| GET | `/api/auth/check` | sprawdzenie tokenu |
+| GET | `/api/crypto` | lista kryptowalut |
+| GET | `/api/crypto/{symbol}/price` | cena kryptowaluty |
+| GET | `/api/crypto/{symbol}/klines` | świece wykresu |
+| GET | `/api/crypto/favorites` | ulubione kryptowaluty |
+| POST | `/api/crypto/favorites/{symbol}` | dodanie ulubionej |
+| DELETE | `/api/crypto/favorites/{symbol}` | usunięcie ulubionej |
+| GET | `/api/currencies` | kursy USD, EUR, GBP względem PLN |
+| GET | `/api/currencies/rate` | kurs pary walut |
+| GET | `/api/currencies/external-rate` | ten sam kurs pod drugą ścieżką |
+| POST | `/api/orders` | nowe zamówienie |
+| GET | `/api/orders/my` | zamówienia zalogowanego użytkownika |
+| GET | `/api/news` | aktualności |
+| POST | `/api/news/refresh` | odświeżenie aktualności |
+| GET | `/api/admin/orders` | wszystkie zamówienia, tylko administrator |
+| GET | `/api/admin/active-orders` | aktywne zamówienia, tylko administrator |
+| PUT | `/api/admin/orders/{orderId}/status` | zmiana statusu |
+| POST | `/api/admin/orders/{orderId}/collect` | oznaczenie odbioru |
 
 ### Niezrobione względem dokumentacji
 
@@ -170,9 +216,9 @@ Repozytorium zawiera działający stos React Native, Spring Boot i PostgreSQL or
 - Kupno i sprzedaż jako wymiana sald: ask przy kupnie, bid przy sprzedaży.
 - Tabele `balances` i `transactions` z typem DEPOSIT, BUY, SELL oraz zapisanym kursem.
 - Atomowa wymiana z blokadą sald i wycofaniem przy braku środków.
-- Kwoty `NUMERIC` i obliczenia `BigDecimal`.
+- Kwoty `NUMERIC` i obliczenia `BigDecimal` w logice kantoru.
 - Obsługa CHF.
-- Kontrakt mobilny z dokumentacji: `/api/wallet`, `/api/rates`, `/api/exchange`, `/api/transactions`.
+- Kontrakt mobilny z dokumentacji: `/api/wallet`, `/api/rates`, `/api/exchange`, `/api/transactions`. Rejestracja i logowanie działają pod `/api/auth/signup` i `/api/auth/signin`.
 - Hasło rejestracji o długości co najmniej 8 znaków. Obecna rejestracja wymaga 6 znaków.
 - Zakaz nowej wymiany, gdy świeży kurs NBP jest niedostępny.
 
@@ -187,12 +233,13 @@ Po ukończeniu podstawowej wersji kantoru można rozważyć:
 
 ## Uruchomienie obecnego kodu
 
-Obecna aplikacja w repozytorium uruchamia się lokalnie przez Docker. To nie jest jeszcze kantor z API NBP.
+Obecna aplikacja uruchamia się lokalnie przez Docker. To nie jest jeszcze kantor z API NBP.
 
 Wymagania: Docker 20.10+, Docker Compose 2.0+. Dla aplikacji mobilnej: Node.js 18+.
 
-1. Skopiuj `.env.example` do `.env` i ustaw `POSTGRES_PASSWORD`, `JWT_SECRET` oraz pozostałe wartości.
-2. Uruchom:
+1. Skopiuj `.env.example` do `.env` i ustaw `POSTGRES_PASSWORD`, `JWT_SECRET` oraz `TESTING_APP_SECRET`.
+2. Dla kursów fiat ustaw `CURRENCYFREAKS_APIKEY`. Dla aktualności ustaw `NEWSAPI_KEY` i `GEMINI_API_KEY`.
+3. Uruchom:
 
 ```bash
 docker compose up
@@ -221,21 +268,43 @@ npx expo start --port 8082 -c
 
 Backend zostaje na porcie 8081. Expo działa na porcie 8082.
 
+Testy i kontrola mobilna:
+
+```bash
+cd mobile
+npx tsc --noEmit
+npm run lint
+npm test -- --watchAll=false
+```
+
+Budowa frontendu web:
+
+```bash
+cd frontend
+npm install
+npm run build
+```
+
 ## Struktura repozytorium
 
 ```
-backend/            Spring Boot, REST API, PostgreSQL
+backend/            Spring Boot, REST API, PostgreSQL, Flyway
 frontend/           React, Vite, MUI
-mobile/             Expo, React Native, Expo Router
+mobile/             Expo 58, React Native, Expo Router
 docker-compose.yml
+.env.example
 README.md
 ```
 
 ## Źródła
 
 - Narodowy Bank Polski, API tabel kursów: https://api.nbp.pl/
+- Binance API: https://binance-docs.github.io/apidocs/spot/en/
+- CurrencyFreaks: https://currencyfreaks.com/
+- NewsAPI: https://newsapi.org/
 - Dokumentacja Spring Boot: https://docs.spring.io/spring-boot/docs/current/reference/html/
 - Dokumentacja React Native: https://reactnative.dev/docs/getting-started
+- Dokumentacja Expo: https://docs.expo.dev/
 - Dokumentacja PostgreSQL: https://www.postgresql.org/docs/current/
 
 ## Licencja
