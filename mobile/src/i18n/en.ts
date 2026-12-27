@@ -86,6 +86,7 @@ export const en = {
     'nav.logoutConfirmTitle': 'Log out?',
     'nav.main': 'Main',
     'nav.news': 'News',
+    'nav.openMenu': 'Open menu',
     'nav.offline': 'Offline',
     'nav.online': 'Online',
     'nav.profile': 'Profile',

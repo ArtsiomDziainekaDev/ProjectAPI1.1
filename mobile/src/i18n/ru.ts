@@ -86,6 +86,7 @@ export const ru = {
     'nav.logoutConfirmTitle': 'Выйти из аккаунта?',
     'nav.main': 'Главное',
     'nav.news': 'Новости',
+    'nav.openMenu': 'Открыть меню',
     'nav.offline': 'Офлайн',
     'nav.online': 'Онлайн',
     'nav.profile': 'Профиль',

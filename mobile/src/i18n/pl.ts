@@ -86,6 +86,7 @@ export const pl = {
     'nav.logoutConfirmTitle': 'Wylogować się?',
     'nav.main': 'Główne',
     'nav.news': 'Wiadomości',
+    'nav.openMenu': 'Otwórz menu',
     'nav.offline': 'Offline',
     'nav.online': 'Online',
     'nav.profile': 'Profil',

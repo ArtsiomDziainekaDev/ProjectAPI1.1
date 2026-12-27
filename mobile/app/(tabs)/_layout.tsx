@@ -55,7 +55,7 @@ export default function MainLayout(): React.JSX.Element {
               style={styles.menuButton}
               onPress={() => setSidebarOpen(true)}
               accessibilityRole="button"
-              accessibilityLabel={t('nav.main')}
+              accessibilityLabel={t('nav.openMenu')}
             >
               <MaterialCommunityIcons name="menu" size={24} color={colors.text} />
             </TouchableOpacity>
