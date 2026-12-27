@@ -137,7 +137,9 @@ const FavoriteCoins: React.FC<FavoriteCoinsProps> = ({
             >
               <MenuItem value="" disabled>Select Coin</MenuItem>
               {availableToAdd.map((crypto) => (
-                <MenuItem key={crypto.symbol} value={crypto.symbol}><CurrencyIcon symbol={crypto.symbol} size={22} /> {crypto.name}</MenuItem>
+                <MenuItem key={crypto.symbol} value={crypto.symbol} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <CurrencyIcon symbol={crypto.symbol} size={22} /> {crypto.name}
+                </MenuItem>
               ))}
             </Select>
           </Card>

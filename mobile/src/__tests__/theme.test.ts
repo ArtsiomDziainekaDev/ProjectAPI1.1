@@ -15,6 +15,10 @@ describe('theme', () => {
       expect((luminance(colors.surface) + 0.05) / (luminance(foreground) + 0.05)).toBeGreaterThanOrEqual(4.5);
     }
   });
+
+  it('keeps white labels readable on primary buttons', () => {
+    expect((luminance('#FFFFFF') + 0.05) / (luminance(colors.primary) + 0.05)).toBeGreaterThanOrEqual(4.5);
+  });
   it('colors should have required keys', () => {
     expect(colors.primary).toBeDefined();
     expect(colors.background).toBeDefined();

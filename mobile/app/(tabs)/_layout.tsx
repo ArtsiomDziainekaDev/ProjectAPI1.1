@@ -14,7 +14,7 @@ import GlassTabBar from '../../src/components/GlassTabBar';
 import { DESKTOP_BREAKPOINT } from '../../src/theme/layout';
 
 const activeIcons = ['home', 'chart-line', 'newspaper', 'account'] as const;
-const inactiveIcons = ['home-outline', 'chart-line', 'newspaper-variant-outline', 'account-outline'] as const;
+const inactiveIcons = ['home-outline', 'chart-line-variant', 'newspaper-variant-outline', 'account-outline'] as const;
 const tabs = [...mainNavItems, ...accountNavItems];
 
 export default function MainLayout(): React.JSX.Element {

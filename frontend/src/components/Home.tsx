@@ -173,7 +173,7 @@ const Home: React.FC = () => {
                   }}
                 >
                   {ALL_CURRENCIES.map((currency) => (
-                    <MenuItem key={currency.symbol} value={currency.symbol}>
+                    <MenuItem key={currency.symbol} value={currency.symbol} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                       <CurrencyIcon symbol={currency.symbol} size={22} /> {currency.name} ({currency.symbol})
                     </MenuItem>
                   ))}
@@ -230,7 +230,7 @@ const Home: React.FC = () => {
                   }}
                 >
                   {ALL_CURRENCIES.map((currency) => (
-                    <MenuItem key={currency.symbol} value={currency.symbol}>
+                    <MenuItem key={currency.symbol} value={currency.symbol} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                       <CurrencyIcon symbol={currency.symbol} size={22} /> {currency.name} ({currency.symbol})
                     </MenuItem>
                   ))}
