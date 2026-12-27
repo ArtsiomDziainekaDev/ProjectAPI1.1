@@ -21,7 +21,7 @@ import { OrderCard } from '../../src/components/OrderCard';
 import haptics from '../../src/utils/haptics';
 import { colors } from '../../src/theme/colors';
 import { spacing } from '../../src/theme/spacing';
-import { FLOATING_TAB_BAR_SPACE } from '../../src/theme/layout';
+import { useFloatingTabBarSpace } from '../../src/theme/layout';
 import { getCryptoMeta } from '../../src/services/cryptoService';
 import { PortfolioPanel, type Holding } from '../../src/profile/PortfolioPanel';
 import { ProfileCard } from '../../src/profile/ProfileCard';
@@ -50,6 +50,7 @@ function buildHoldings(orders: OrderDTO[]): Holding[] {
 
 export default function ProfileScreen(): React.JSX.Element {
   const dispatch = useAppDispatch();
+  const tabBarSpace = useFloatingTabBarSpace();
 
   const { language, t } = useI18n();
   const { user } = useAppSelector((s) => s.auth);
@@ -114,7 +115,7 @@ export default function ProfileScreen(): React.JSX.Element {
   return (
     <FadeInScreen>
       <ScrollView
-        contentContainerStyle={styles.container}
+        contentContainerStyle={[styles.container, { paddingBottom: tabBarSpace }]}
         style={styles.scroll}
         showsVerticalScrollIndicator={false}
       >
@@ -250,7 +251,7 @@ export default function ProfileScreen(): React.JSX.Element {
 
 const styles = StyleSheet.create({
   scroll: { flex: 1, backgroundColor: colors.background },
-  container: { padding: spacing.md, paddingBottom: FLOATING_TAB_BAR_SPACE },
+  container: { padding: spacing.md },
 
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: spacing.md },
   headerIcon: {

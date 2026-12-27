@@ -11,6 +11,7 @@ import Sidebar from '../../src/components/Sidebar';
 import { mainNavItems, accountNavItems, isSidebarRouteActive } from '../../src/components/sidebar/nav';
 import { useI18n } from '../../src/i18n';
 import GlassTabBar from '../../src/components/GlassTabBar';
+import { DESKTOP_BREAKPOINT } from '../../src/theme/layout';
 
 const activeIcons = ['home', 'chart-line', 'newspaper', 'account'] as const;
 const inactiveIcons = ['home-outline', 'chart-line', 'newspaper-variant-outline', 'account-outline'] as const;
@@ -19,7 +20,7 @@ const tabs = [...mainNavItems, ...accountNavItems];
 export default function MainLayout(): React.JSX.Element {
   const { isAuthenticated, authChecked } = useAppSelector((s) => s.auth);
   const { width } = useWindowDimensions();
-  const isDesktop = width >= 768;
+  const isDesktop = width >= DESKTOP_BREAKPOINT;
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const pathname = usePathname();

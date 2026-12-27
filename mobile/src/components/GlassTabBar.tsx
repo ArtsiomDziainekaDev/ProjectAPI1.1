@@ -3,6 +3,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { colors } from '../theme/colors';
+import { TAB_BAR_MIN_BOTTOM_INSET, TAB_BAR_MIN_HEIGHT, TAB_BAR_VERTICAL_PADDING } from '../theme/layout';
 
 export interface GlassTab {
   key: string;
@@ -27,7 +28,7 @@ export default function GlassTabBar({
   onSelect,
 }: GlassTabBarProps): React.JSX.Element {
   return (
-    <View pointerEvents="box-none" style={[styles.wrap, { paddingBottom: Math.max(bottomInset, 10) }]}>
+    <View pointerEvents="box-none" style={[styles.wrap, { paddingBottom: Math.max(bottomInset, TAB_BAR_MIN_BOTTOM_INSET) }]}>
       <BlurView
         intensity={70}
         tint="light"
@@ -73,9 +74,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    minHeight: 64,
+    minHeight: TAB_BAR_MIN_HEIGHT,
     paddingHorizontal: 8,
-    paddingVertical: 8,
+    paddingVertical: TAB_BAR_VERTICAL_PADDING,
     borderRadius: 24,
     overflow: 'hidden',
     borderWidth: 1,

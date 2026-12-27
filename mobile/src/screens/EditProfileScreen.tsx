@@ -15,7 +15,7 @@ import FadeInScreen from '../components/FadeInScreen';
 import haptics from '../utils/haptics';
 import { colors } from '../theme/colors';
 import { spacing } from '../theme/spacing';
-import { FLOATING_TAB_BAR_SPACE } from '../theme/layout';
+import { useFloatingTabBarSpace } from '../theme/layout';
 import { useAppDispatch, useAppSelector } from '../hooks/useRedux';
 import { loadProfile, saveProfile, updateSettings } from '../store/slices/profileSlice';
 import { useI18n } from '../i18n';
@@ -26,6 +26,7 @@ import { ProfileFields } from '../profile/ProfileFields';
 export default function EditProfileScreen(): React.JSX.Element {
 
   const dispatch = useAppDispatch();
+  const tabBarSpace = useFloatingTabBarSpace();
   const { t } = useI18n();
   const { settings, loaded } = useAppSelector((s) => s.profile);
   const { user } = useAppSelector((s) => s.auth);
@@ -107,7 +108,7 @@ export default function EditProfileScreen(): React.JSX.Element {
     <FadeInScreen>
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={styles.container}
+        contentContainerStyle={[styles.container, { paddingBottom: tabBarSpace }]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
@@ -159,7 +160,7 @@ export default function EditProfileScreen(): React.JSX.Element {
 
 const styles = StyleSheet.create({
   scroll: { flex: 1, backgroundColor: colors.background },
-  container: { padding: spacing.md, paddingBottom: FLOATING_TAB_BAR_SPACE },
+  container: { padding: spacing.md },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

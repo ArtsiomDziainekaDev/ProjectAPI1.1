@@ -15,7 +15,7 @@ import { fetchNews, triggerNewsRefresh } from '../../src/api/news';
 import type { NewsItem } from '../../src/types';
 import { colors } from '../../src/theme/colors';
 import { spacing } from '../../src/theme/spacing';
-import { FLOATING_TAB_BAR_SPACE } from '../../src/theme/layout';
+import { useFloatingTabBarSpace } from '../../src/theme/layout';
 import { Language, TranslationKey, useI18n } from '../../src/i18n';
 
 const TAG_COLORS: Record<string, { bg: string; text: string }> = {
@@ -111,6 +111,7 @@ function NewsCard({ item, onOpen, featured }: { item: NewsItem; onOpen: (url: st
 export default function NewsScreen(): React.JSX.Element {
 
   const { t } = useI18n();
+  const tabBarSpace = useFloatingTabBarSpace();
   const [news, setNews] = useState<NewsItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -168,11 +169,11 @@ export default function NewsScreen(): React.JSX.Element {
   const contentContainerStyle = useMemo(
     () => ({
       padding: spacing.md,
-      paddingBottom: FLOATING_TAB_BAR_SPACE,
+      paddingBottom: tabBarSpace,
       paddingTop: spacing.md,
       flexGrow: news.length === 0 ? 1 : undefined,
     }),
-    [news.length]
+    [news.length, tabBarSpace]
   );
 
   if (loading) {

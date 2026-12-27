@@ -18,7 +18,7 @@ import FadeInScreen from '../components/FadeInScreen';
 import haptics from '../utils/haptics';
 import { colors } from '../theme/colors';
 import { spacing } from '../theme/spacing';
-import { FLOATING_TAB_BAR_SPACE } from '../theme/layout';
+import { useFloatingTabBarSpace } from '../theme/layout';
 import type { OrderStatus } from '../types';
 import { useI18n } from '../i18n';
 import { AdminOrderCard, type AdminOrder } from '../admin/AdminOrderCard';
@@ -27,6 +27,7 @@ import { StatusPickerModal } from '../admin/StatusPickerModal';
 export default function AdminScreen(): React.JSX.Element | null {
   const isAdmin = useAppSelector((s) => s.auth.isAdmin);
   const insets = useSafeAreaInsets();
+  const tabBarSpace = useFloatingTabBarSpace();
   const { t } = useI18n();
   const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [loading, setLoading] = useState(true);
@@ -147,7 +148,7 @@ export default function AdminScreen(): React.JSX.Element | null {
               />
             )}
             keyExtractor={(item) => String(item.id)}
-            contentContainerStyle={[styles.list, { paddingBottom: FLOATING_TAB_BAR_SPACE }]}
+            contentContainerStyle={[styles.list, { paddingBottom: tabBarSpace }]}
             refreshControl={
               <RefreshControl
                 refreshing={refreshing}

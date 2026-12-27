@@ -16,7 +16,7 @@ import { ChartPanel } from '../../src/crypto/ChartPanel';
 import CurrencyIcon from '../../src/components/CurrencyIcon';
 import { colors } from '../../src/theme/colors';
 import { spacing } from '../../src/theme/spacing';
-import { FLOATING_TAB_BAR_SPACE } from '../../src/theme/layout';
+import { useFloatingTabBarSpace } from '../../src/theme/layout';
 import { useAppDispatch, useAppSelector } from '../../src/hooks/useRedux';
 import { fetchCrypto } from '../../src/store/slices/cryptoSlice';
 import { fetchKlines } from '../../src/services/cryptoService';
@@ -85,6 +85,7 @@ function CoinRow({
 
 export default function CryptoScreen(): React.JSX.Element {
   const { width } = useWindowDimensions();
+  const tabBarSpace = useFloatingTabBarSpace();
 
   const dispatch = useAppDispatch();
   const { t } = useI18n();
@@ -218,7 +219,7 @@ export default function CryptoScreen(): React.JSX.Element {
             onPress={() => setSelectedIndex(index)}
           />
         )}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={[styles.listContent, { paddingBottom: tabBarSpace }]}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -235,7 +236,7 @@ export default function CryptoScreen(): React.JSX.Element {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.background },
-  listContent: { padding: spacing.md, paddingBottom: FLOATING_TAB_BAR_SPACE },
+  listContent: { padding: spacing.md },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: spacing.md },
   headerIcon: {
     width: 40, height: 40, borderRadius: 10,

@@ -12,7 +12,7 @@ import FadeInScreen from '../../src/components/FadeInScreen';
 import { api } from '../../src/api/client';
 import { colors } from '../../src/theme/colors';
 import { spacing } from '../../src/theme/spacing';
-import { FLOATING_TAB_BAR_SPACE } from '../../src/theme/layout';
+import { useFloatingTabBarSpace } from '../../src/theme/layout';
 import { useAppDispatch, useAppSelector } from '../../src/hooks/useRedux';
 import { fetchCrypto } from '../../src/store/slices/cryptoSlice';
 import { createOrder } from '../../src/store/slices/ordersSlice';
@@ -49,6 +49,7 @@ const MAX_FAVORITES = 3;
 export default function HomeScreen(): React.JSX.Element {
 
   const dispatch = useAppDispatch();
+  const tabBarSpace = useFloatingTabBarSpace();
   const { t } = useI18n();
   const { list: cryptoList, loading: cryptoLoading } = useAppSelector((s) => s.crypto);
   const { createLoading, error: orderError } = useAppSelector((s) => s.orders);
@@ -241,7 +242,7 @@ export default function HomeScreen(): React.JSX.Element {
     <FadeInScreen>
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={styles.container}
+        contentContainerStyle={[styles.container, { paddingBottom: tabBarSpace }]}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
@@ -295,7 +296,7 @@ export default function HomeScreen(): React.JSX.Element {
 
 const styles = StyleSheet.create({
   scroll: { flex: 1, backgroundColor: colors.background },
-  container: { padding: spacing.md, paddingBottom: FLOATING_TAB_BAR_SPACE },
+  container: { padding: spacing.md },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: spacing.lg },
   headerIcon: {
     width: 40, height: 40, borderRadius: 10,

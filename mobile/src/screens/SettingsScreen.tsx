@@ -15,7 +15,7 @@ import { PickerModal, type PickerOption } from '../components/PickerModal';
 import haptics from '../utils/haptics';
 import { colors } from '../theme/colors';
 import { spacing } from '../theme/spacing';
-import { FLOATING_TAB_BAR_SPACE } from '../theme/layout';
+import { useFloatingTabBarSpace } from '../theme/layout';
 import { useAppDispatch, useAppSelector } from '../hooks/useRedux';
 import { logout } from '../store/slices/authSlice';
 import {
@@ -97,6 +97,7 @@ function languageLabel(code: AppLanguage): string {
 export default function SettingsScreen(): React.JSX.Element {
 
   const dispatch = useAppDispatch();
+  const tabBarSpace = useFloatingTabBarSpace();
   const { language, setLanguage, t } = useI18n();
   const { settings, loaded } = useAppSelector((s) => s.profile);
   const { privacy } = settings;
@@ -152,7 +153,7 @@ export default function SettingsScreen(): React.JSX.Element {
     <FadeInScreen>
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={styles.container}
+        contentContainerStyle={[styles.container, { paddingBottom: tabBarSpace }]}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
@@ -235,7 +236,7 @@ export default function SettingsScreen(): React.JSX.Element {
 
 const styles = StyleSheet.create({
   scroll: { flex: 1, backgroundColor: colors.background },
-  container: { padding: spacing.md, paddingBottom: FLOATING_TAB_BAR_SPACE },
+  container: { padding: spacing.md },
 
   header: {
     flexDirection: 'row',
