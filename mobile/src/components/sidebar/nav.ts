@@ -42,7 +42,7 @@ export function isSidebarRouteActive(path: Href, pathname: string, segments: str
     return segments.includes('admin');
   }
   if (routeName === 'profile') {
-    return segments.includes('profile');
+    return segments.includes('profile') || segments.includes('settings') || segments.includes('edit-profile');
   }
   if (!routeName) {
     return parts(pathname).length === 0 && parts(segments.join('/')).length === 0;
