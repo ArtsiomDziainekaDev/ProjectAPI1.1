@@ -30,6 +30,7 @@ export default function MainLayout(): React.JSX.Element {
   const currentTab = tabs.findIndex((item) => isSidebarRouteActive(item.path, pathname, segments));
   const activeTab = currentTab < 0 && (segments.includes('settings') || segments.includes('edit-profile'))
     ? tabs.length - 1 : currentTab;
+  const hideAppHeader = segments.includes('admin');
   const screens = <Stack screenOptions={{ headerShown: false, animation: 'none' }} />;
 
   if (!authChecked) {
@@ -41,7 +42,7 @@ export default function MainLayout(): React.JSX.Element {
     <View style={[styles.container, isDesktop && { flexDirection: 'row-reverse' }]}>
       <StatusBar style="dark" />
       <View style={styles.main}>
-        {!isDesktop && (
+        {!isDesktop && !hideAppHeader && (
           <View style={[styles.header, { paddingTop: insets.top }]}>
             <View style={styles.brand}>
               <View style={styles.brandIcon}>

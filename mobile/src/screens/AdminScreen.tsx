@@ -10,6 +10,7 @@ import {
   Alert,
 } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAppSelector } from '../hooks/useRedux';
 import { api } from '../api/client';
@@ -25,6 +26,7 @@ import { StatusPickerModal } from '../admin/StatusPickerModal';
 
 export default function AdminScreen(): React.JSX.Element | null {
   const isAdmin = useAppSelector((s) => s.auth.isAdmin);
+  const insets = useSafeAreaInsets();
   const { t } = useI18n();
   const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [loading, setLoading] = useState(true);
@@ -104,7 +106,7 @@ export default function AdminScreen(): React.JSX.Element | null {
   return (
     <FadeInScreen>
       <View style={styles.container}>
-        <View style={styles.header}>
+        <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
           <TouchableOpacity
             onPress={async () => {
               await haptics.lightTap();
